@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrator Login — CHINPROD Jewelry</title>
+
+  <!-- External CSS Link -->
+  <link rel="stylesheet" href="/app.css">
+</head>
+
+<!-- Public-site navigation and administrator login form for the management portal. -->
+<body class="login-admin-page admin-ui">
+
+  <!-- Brand logo and Public-site navigation -->
+  <header>
+    <nav id="top-navbar" aria-label="Main Website Navigation">
+      <a href="/chinprod_page/home.html" class="brand-logo">
+        <span><img src="assets/icons/logo.png" alt="Brand ChinProd"></span>
+        <span>CHINPROD</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="/chinprod_page/home.html" class="nav-link">Home</a>
+        <a href="/chinprod_product_checkout/products.html" class="nav-link">Products</a>
+        <a href="/chinprod_page/aboutUs.html" class="nav-link">About us</a>
+      </div>
+
+      <div class="nav-icons">
+        <a href="/chinprod-advanced-search-updated/chinprod-advanced-search/index.html" class="nav-icon" aria-label="Search"><img src="/chinprod_page/image/search.png" alt=""></a>
+        <a href="/chinprod_product_checkout/checkout.html" class="nav-icon" aria-label="Shopping cart"><img src="/chinprod_page/image/cart.png" alt=""></a>
+        <a href="/chinprod_page/signin.html" class="nav-icon" aria-label="Member sign in"><img src="/chinprod_page/image/login.png" alt=""></a>
+      </div>
+    </nav>
+  </header>
+  
+  <!-- Main Content: Administrator Login -->
+  <main id="login-view">
+    <section class="login-split-container" aria-label="Authentication Split Layout">
+
+      <!-- Left Column: Brand editorial visual banner -->
+      <img src="assets/banners/Visual-Panel.png" alt="CHINPROD 18ct Gold Plated Hoop Earrings Editorial" class="login-hero-img"/>
+
+      <!-- Right Column: Administrator Login Form -->
+      <article class="login-form-panel">
+        <div id="admin-login-box">
+          <h1 class="login-heading">Administrator Login</h1>
+          <p class="login-subtitle">Please enter your details to access your account.</p>
+          <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+            <div class="form-group">
+              <label for="admin-login-username">USERNAME</label>
+              <input
+                type="text"
+                id="admin-login-username"
+                name="username"
+                class="input-underline"
+                placeholder="Admin username"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="admin-login-password">PASSWORD</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="admin-login-password"
+                  name="password"
+                  class="input-underline"
+                  placeholder="Enter your password"
+                  required
+                />
+
+                <!-- Password visibility toggle button: switches input between password and text -->
+                <button
+                  type="button"
+                  class="password-toggle-btn"
+                  onclick="togglePasswordVisibility('admin-login-password', this)"
+                  aria-label="Toggle password visibility"
+                ><img src="assets/icons/eye-off.png" alt="" /></button>
+              </div>
+            </div>
+
+            <!-- Password recovery is a visual placeholder until a recovery flow is implemented. -->
+            <div class="forgot-link-row">
+              <a href="mailto:chinprod@gmail.com?subject=Administrator%20password%20reset" class="forgot-link">Forgot your password? Contact us.</a>
+            </div>
+
+            <!-- Submit button to authenticate administrator credentials -->
+            <button type="submit" id="btn-admin-login-submit" class="btn-primary-pill">LOG IN</button>
+            <!-- Navigation button linking back to the main Home Page (home.html) -->
+            <button type="button" class="btn-outline-pill" onclick="window.location.href='/chinprod_page/home.html'">BACK TO HOME PAGE</button>
+
+          </form>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Toast Banner -->
+  <div id="toast-notification" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Admin Footer: Copyright notice and quick back to home page links -->
+  <footer id="admin-footer">
+    <div class="footer-inner">
+      <div>2026 &copy; CHINPROD &nbsp;|&nbsp; ALL RIGHTS RESERVED</div>
+      <div class="footer-links">
+        <a href="mailto:chinprod@gmail.com?subject=Privacy%20policy" class="footer-link">PRIVACY POLICY</a><span>|</span>
+        <a href="mailto:chinprod@gmail.com?subject=Terms%20of%20service" class="footer-link">TERMS OF SERVICE</a><span>|</span>
+        <a href="/chinprod_page/home.html" class="footer-link">BACK TO HOME PAGE</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared script handles password visibility and administrator login behavior. -->
+  <script src="js/admin.js"></script>
+  <script src="/api-client.js"></script>
+  <script src="js/admin-api.js"></script>
+  <script src="/cart-store.js"></script>
+  <script src="/cart-drawer.js"></script>
+  
+</body>
+</html>

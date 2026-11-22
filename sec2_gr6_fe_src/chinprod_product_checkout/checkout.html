@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - CHINPROD</title>
+
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body class="checkout-page">
+   
+    <header>
+        <!-- โลโก้ลิงก์กลับไปหน้า Products -->
+        <a href="/chinprod_page/home.html" class="logo">
+            <span class="logo-dot"></span> CHINPROD
+        </a>
+
+        <nav>
+            <ul>
+                <li><a href="/chinprod_page/home.html">Home</a></li>
+                <!-- ลิงก์ไปหน้า Products -->
+                <li><a href="products.html">Products</a></li>
+                <!-- ลิงก์ไปหน้า About us -->
+                <li><a href="/chinprod_page/aboutUs.html">About us</a></li>
+            </ul>
+        </nav>
+        <div class="nav-icons" aria-label="Quick links">
+            <a href="/chinprod-advanced-search-updated/chinprod-advanced-search/index.html" aria-label="Search products">
+                <img src="/chinprod_page/image/search.png" alt="">
+            </a>
+            <a href="checkout.html" aria-label="Shopping cart">
+                <img src="/chinprod_page/image/cart.png" alt="">
+            </a>
+            <a href="/chinprod_page/signin.html" aria-label="Sign in">
+                <img src="/chinprod_page/image/login.png" alt="">
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Left Column: Forms -->
+        <div>
+            <!-- Customer Details -->
+            <div class="form-section">
+                <h2 class="section-title">Customer Details</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>FIRST NAME</label>
+                        <input id="firstName" type="text" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label>LAST NAME</label>
+                        <input id="lastName" type="text" class="form-input" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>EMAIL ADDRESS</label>
+                        <input id="email" type="email" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label>PHONE NUMBER</label>
+                        <input id="phone" type="tel" class="form-input" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping Address -->
+            <div class="form-section">
+                <h2 class="section-title">Shipping Address</h2>
+                <div class="form-group full">
+                    <label>HOUSE NUMBER</label>
+                    <input id="houseNumber" type="text" class="form-input" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>STREET ADDRESS</label>
+                        <input id="street" type="text" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label>SUBDISTRICT</label>
+                        <input id="subdistrict" type="text" class="form-input" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>DISTRICT</label>
+                        <input id="district" type="text" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label>PROVINCE</label>
+                        <input id="province" type="text" class="form-input" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>POSTAL CODE</label>
+                        <input id="postcode" type="text" class="form-input" maxlength="5" pattern="[0-9]{5}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>COUNTRY</label>
+                        <input id="country" type="text" class="form-input" value="Thailand" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="form-section">
+                <h2 class="section-title">Payment Method</h2>
+                <div class="payment-methods">
+                    <div class="payment-option active">
+                        <input type="radio" name="payment" value="card" checked> Credit Card
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" name="payment" value="qr"> QR PromptPay
+                    </div>
+                </div>
+                <p id="paymentNotice" role="status">Local test checkout records an order as Pending. No payment is charged.</p>
+            </div>
+        </div>
+
+        <!-- Right Column: Review Order -->
+        <div class="order-summary">
+            <h2 class="summary-title">Review Order</h2>
+            
+            <!-- 1. รายการสินค้าที่จะแสดงแบบไดนามิกจาก JavaScript -->
+            <div id="checkoutCartList"></div>
+
+            <!-- 2. ส่วนคำนวณราคาย่อยและราคารวม (Subtotal, Shipping, Total) -->
+            <div class="summary-calculation">
+                <div class="calc-row">
+                    <span>Subtotal</span>
+                    <span id="subtotalPrice">฿0.00</span>
+                </div>
+                <div class="calc-row">
+                    <span>Shipping</span>
+                    <span id="shippingPrice">฿100.00</span>
+                </div>
+                <div class="calc-row shipping-note">
+                    <span>Est. delivery 3-5 business days</span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="total-row">
+                <span>Total</span>
+                <span id="grandTotal">฿0.00</span>
+            </div>
+            <button type="button" id="submitCheckout" class="checkout-btn">CHECKOUT</button>
+            <p id="checkoutMessage" aria-live="polite"></p>
+        </div>
+    </div> 
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col">
+                <h4>CONTACTS</h4>
+                <ul>
+                    <li> 000-000-0000</li>
+                    <li> chinprod@gmail.com</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>COMPANY</h4>
+                <ul>
+                    <li><a href="/chinprod_page/aboutUs.html">About us</a></li>
+                    <li><a href="/chinprod_page/aboutUs.html#team">Our Team</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>SOCIAL</h4>
+                <ul>
+                    <li><a href="https://www.facebook.com/">Facebook</a></li>
+                    <li><a href="https://www.instagram.com/">Instagram</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>2026 © CHINPROD | ALL RIGHTS RESERVED</span>
+            <div>
+                <a class="footer-link-inherit" href="mailto:chinprod@gmail.com?subject=Privacy%20policy">PRIVACY POLICY</a> | 
+                <a class="footer-link-inherit" href="mailto:chinprod@gmail.com?subject=Terms%20of%20service">TERMS OF SERVICE</a> | 
+                <a class="footer-link-inherit" href="/ChinProd-Admin/login-admin.html">ADMIN LOGIN</a>            
+            </div>
+        </div>
+    </footer>
+    <script src="/api-client.js"></script>
+    <script src="/cart-store.js"></script>
+    <script src="/cart-drawer.js"></script>
+    <script src="checkout.js"></script>
+</body>
+</html>

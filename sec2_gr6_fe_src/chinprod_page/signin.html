@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CHINPROD | Sign In</title>
+
+    <!-- Bootstrap 5: Form Validation only -->
+<!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- External CSS -->
+
+  <link rel="stylesheet" href="/app.css">
+</head>
+
+<body class="signin-page">
+
+    <!-- =========================
+         HEADER & NAVBAR
+    ========================= -->
+    <header id="header">
+        <nav class="navbar" aria-label="Main navigation">
+
+            <!-- Logo -->
+            <a href="/chinprod_page/home.html" class="logo">
+                <span class="logo-circle"></span>
+                <span>CHINPROD</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <ul class="nav-links" id="nav-links">
+                <li><a href="/chinprod_page/home.html">Home</a></li>
+                <li><a href="/chinprod_product_checkout/products.html">Products</a></li>
+                <li><a href="/chinprod_page/aboutUs.html">About us</a></li>
+            </ul>
+
+            <!-- Uploaded Icons -->
+            <div class="nav-icons">
+
+                <a href="/chinprod-advanced-search-updated/chinprod-advanced-search/index.html" aria-label="Search">
+                    <img src="image/search.png" alt="">
+                </a>
+
+                <a href="/chinprod_product_checkout/checkout.html" aria-label="Cart">
+                    <img src="image/cart.png" alt="">
+                </a>
+
+                <a href="/chinprod_page/signin.html" class="account-active" aria-label="Account" aria-current="page">
+                    <img src="image/login.png" alt="">
+                </a>
+            </div>
+
+        </nav>
+    </header>
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+    <main class="signin-layout">
+
+        <!-- Left Image -->
+        <section class="signin-image" aria-label="Jewellery collection">
+            <img src="image/Visual-Panel.png"
+                 alt="Woman wearing gold earrings">
+        </section>
+
+        <!-- Right Sign In Form -->
+        <section class="signin-content">
+
+            <h1>CHINPROD</h1>
+
+            <!-- Account Navigation -->
+            <nav class="signin-tabs" aria-label="Account navigation">
+                <a href="signin.html"
+                   class="active"
+                   aria-current="page">LOG IN</a>
+
+                <a href="signup.html">SIGN UP</a>
+            </nav>
+
+            <section class="signin-form-section">
+
+                <h2>Welcome back</h2>
+
+                <p class="signin-description">
+                    Please enter your details to access your account.
+                </p>
+
+                <!-- Login Form -->
+                <form id="signin-form" novalidate>
+
+                    <!-- Email Address -->
+                    <div class="form-group">
+
+                        <label for="signin-email">
+                            EMAIL ADDRESS
+                        </label>
+
+                        <input type="email"
+                               id="signin-email"
+                               class="form-control"
+                               placeholder="chinprod@gmail.com"
+                               maxlength="100"
+                               autocomplete="email"
+                               aria-describedby="email-feedback"
+                               required>
+
+                        <div class="invalid-feedback"
+                             id="email-feedback">
+                            Please enter a valid email address.
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group">
+
+                        <label for="signin-password">
+                            PASSWORD
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            <input type="password"
+                                   id="signin-password"
+                                   class="form-control"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password"
+                                   aria-describedby="password-feedback"
+                                   required>
+
+                            <!-- Show / Hide Password -->
+                            <button type="button"
+                                    id="toggle-password"
+                                    class="toggle-password"
+                                    aria-label="Show password"
+                                    aria-pressed="false">
+                                <img src="image/eye-open.png" alt="" class="eye-icon">
+                            </button>
+                        </div>
+                        <div class="invalid-feedback"
+                             id="password-feedback">
+                            Please enter your password.
+                        </div>
+                    </div>
+                    <!-- Forgot Password -->
+                    <div class="forgot-password">
+                        <a href="mailto:chinprod@gmail.com?subject=Password%20reset%20request">
+                            Forgot your password? Contact us.
+                        </a>
+                    </div>
+                    <!-- Form Message -->
+                    <p id="signin-message"
+                       class="form-message"
+                       role="status"
+                       aria-live="polite"></p>
+                    <!-- Submit Button -->
+                    <button type="submit" class="signin-submit">
+                        LOG IN
+                    </button>
+                </form>
+                <p class="terms-text">
+                    By entering you agree to our
+                    <a href="mailto:chinprod@gmail.com?subject=Terms%20of%20service">Terms of Service</a>
+                </p>
+
+            </section>
+        </section>
+    </main>
+
+    <!-- =========================
+         FOOTER
+    ========================= -->
+    <footer class="footer">
+        <div class="footer-content">
+            <section class="footer-contact">
+                <h3>CONTACTS</h3>
+                <p>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M6.6 3.8 9 3.2l2 4.7-2 1.5a15 15 0 0 0 5.6 5.6l1.5-2 4.7 2-.6 2.4c-.3 1.1-1.3 1.8-2.4 1.7A16.7 16.7 0 0 1 4.9 6.2c-.1-1.1.6-2.1 1.7-2.4Z"></path>
+                    </svg>
+                    000-000-0000
+                </p>
+                <p>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="5" width="18" height="14" rx="1"></rect>
+                        <path d="m3 7 9 6 9-6"></path>
+                    </svg>
+                    chinprod@gmail.com
+                </p>
+            </section>
+
+            <div class="footer-links">
+
+                <section class="footer-column">
+                    <h3>COMPANY</h3>
+                    <a href="/chinprod_page/aboutUs.html">About us</a>
+                    <a href="/chinprod_page/aboutUs.html#team">Our Team</a>
+                </section>
+
+                <section class="footer-column">
+                    <h3>SOCIAL</h3>
+                    <a href="https://www.facebook.com/"
+                       target="_blank"
+                       rel="noopener noreferrer">Facebook</a>
+                    <a href="https://www.instagram.com/"
+                       target="_blank"
+                       rel="noopener noreferrer">Instagram</a>
+                </section>
+
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>2026 © CHINPROD | ALL RIGHTS RESERVED</p>
+
+            <div class="footer-bottom-links">
+                <a href="mailto:chinprod@gmail.com?subject=Privacy%20policy">PRIVACY POLICY</a>
+                <span>|</span>
+                <a href="mailto:chinprod@gmail.com?subject=Terms%20of%20service">TERMS OF SERVICE</a>
+                <span>|</span>
+                <a href="/ChinProd-Admin/login-admin.html">ADMIN LOGIN</a>
+            </div>
+        </div>
+    </footer>
+
+    
+<!-- =========================
+     SIGN IN SUCCESS POPUP
+========================= -->
+
+<div id="success-overlay"
+     class="success-overlay"
+     hidden>
+
+    <section class="success-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="success-title">
+        <!-- Success Title -->
+        <h2 id="success-title">
+            Log In Complete!
+        </h2>
+        <!-- Continue Button -->
+        <button type="button"
+                id="success-button"
+                class="success-button">
+            BACK TO HOME
+        </button>
+    </section>
+</div>
+    <!-- External JavaScript -->
+    <script src="navigation.js"></script>
+    <script src="script.js"></script>
+    <script src="auth-client.js"></script>
+    <script src="signin.js"></script>
+    <script src="/cart-store.js"></script>
+    <script src="/cart-drawer.js"></script>
+</body>
+</html>

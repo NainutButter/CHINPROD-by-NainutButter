@@ -1,0 +1,16 @@
+const express = require('express');
+const { createAuthController } = require('./auth.controller');
+
+function createAuthRouter(dependencies) {
+  const router = express.Router();
+  const controller = createAuthController(dependencies);
+
+  router.post('/register', controller.register);
+  router.post('/login', controller.login);
+  router.post('/logout', controller.logout);
+  router.get('/me', controller.me);
+
+  return router;
+}
+
+module.exports = { createAuthRouter };

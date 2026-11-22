@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Square Pearl Statement - CHINPROD</title>
+
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body class="product-detail-page">
+
+    <header>
+        <a href="/chinprod_page/home.html" class="logo">
+            <span class="logo-dot"></span> CHINPROD
+        </a>
+        <nav>
+            <ul>
+                <li><a href="/chinprod_page/home.html">Home</a></li>
+                <li><a href="products.html" class="active">Products</a></li>
+                <li><a href="/chinprod_page/aboutUs.html">About us</a></li>
+            </ul>
+        </nav>
+        <div class="nav-icons" aria-label="Quick links">
+            <a href="/chinprod-advanced-search-updated/chinprod-advanced-search/index.html" aria-label="Search products">
+                <img src="/chinprod_page/image/search.png" alt="">
+            </a>
+            <a href="checkout.html" aria-label="Shopping cart">
+                <img src="/chinprod_page/image/cart.png" alt="">
+                <span class="cart-item-count" id="cartItemCount" hidden>0</span>
+            </a>
+            <a href="/chinprod_page/signin.html" aria-label="Sign in">
+                <img src="/chinprod_page/image/login.png" alt="">
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="products.html" class="back-link">&lt; BACK</a>
+
+        <div class="product-detail-layout">
+            <!-- Left Info -->
+            <div>
+                <div class="product-meta-category" id="productCategory">Category</div>
+                <h1 class="product-title" id="productTitle">Square Pearl<br>Statement</h1>
+                <div class="product-code" id="productCode">PRODUCT CODE &nbsp; PE-G-E2-PL</div>
+                <p class="product-desc" id="productDesc">
+                    Reimagined gold pearl drop studs.<br>
+                    Featuring naturally irregular<br>
+                    button and square pearls, they are<br>
+                    designed to make a statement.
+                </p>
+                <div class="color-selector" id="productColorSelector" role="group" aria-label="Available colors"></div>
+                <p class="color-selector-status" id="productColorSelectorStatus" role="status" hidden></p>
+                <div class="product-gallery-thumbnails" id="productGalleryThumbnails" aria-label="Product photos"></div>
+            </div>
+
+            <!-- Center Image -->
+            <div class="main-image-display">
+                <img id="mainImg" src="" alt="Product Image">
+            </div>
+
+            <!-- Right Specs & CTA -->
+            <div class="specs-section">
+                <div class="spec-item">
+                    <h5>MATERIAL</h5>
+                    <p id="materialSpec">18ct Gold Plated, Pearl</p>
+                </div>
+                <div class="spec-item">
+                    <h5>SIZE</h5>
+                    <p id="sizeSpec">Not specified</p>
+                </div>
+                <div class="spec-item">
+                    <h5>DIMENSIONS</h5>
+                    <p id="dimensionsSpec">Not specified</p>
+                </div>
+                <div class="spec-item">
+                    <h5>WEIGHT</h5>
+                    <p id="weightSpec">Not specified</p>
+                </div>
+
+                <div class="price-cart-box">
+                    <div class="price-display" id="productPrice">฿8,027 <span>THB</span></div>
+                    <button type="button" class="add-to-cart-btn" id="addToCartButton" disabled>ADD TO CART</button>
+                    <p class="cart-action-message" id="cartActionMessage" role="status" aria-live="polite"></p>
+                </div>
+
+            </div>
+        </div>
+
+        <section class="reference-sources" id="productReference" aria-labelledby="reference-sources-title" hidden>
+            <h2 id="reference-sources-title">แหล่งอ้างอิงสินค้า</h2>
+            <p class="reference-source-title" id="productReferenceTitle"></p>
+            <p class="reference-source-citation" id="productReferenceCitation"></p>
+            <a class="reference-source-link" id="productReferenceLink" target="_blank" rel="noopener noreferrer">ดูสินค้าต้นทางบนเว็บไซต์ Missoma</a>
+        </section>
+
+    </div>
+
+    <div class="cart-drawer-backdrop" id="cartDrawer" hidden>
+        <section class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle" tabindex="-1">
+            <header class="cart-drawer-header">
+                <div>
+                    <h2 id="cartDrawerTitle">Shopping Cart</h2>
+                    <span class="cart-drawer-count" id="cartDrawerCount">[ 0 ]</span>
+                </div>
+                <button class="cart-drawer-close" id="closeCartDrawer" type="button" aria-label="Close shopping cart">&times;</button>
+            </header>
+            <div class="cart-drawer-items" id="cartDrawerItems"></div>
+            <footer class="cart-drawer-footer">
+                <div class="cart-drawer-subtotal">
+                    <span>SUBTOTAL</span>
+                    <span id="cartDrawerSubtotal">฿0.00</span>
+                </div>
+                <div class="cart-drawer-actions">
+                    <button class="cart-continue-button" id="continueShopping" type="button">CONTINUE SHOPPING</button>
+                    <button class="cart-proceed-button" id="proceedToCheckout" type="button">PROCEED TO CHECKOUT</button>
+                </div>
+                <p class="cart-drawer-message" id="cartDrawerMessage" role="status" aria-live="polite"></p>
+            </footer>
+        </section>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col">
+                <h4>CONTACTS</h4>
+                <ul>
+                    <li> 000-000-0000</li>
+                    <li> chinprod@gmail.com</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>COMPANY</h4>
+                <ul>
+                    <li><a href="/chinprod_page/aboutUs.html">About us</a></li>
+                    <li><a href="/chinprod_page/aboutUs.html#team">Our Team</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>SOCIAL</h4>
+                <ul>
+                    <li><a href="https://www.facebook.com/">Facebook</a></li>
+                    <li><a href="https://www.instagram.com/">Instagram</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>2026 © CHINPROD | ALL RIGHTS RESERVED</span>
+            <div>
+                <a class="footer-link-inherit" href="mailto:chinprod@gmail.com?subject=Privacy%20policy">PRIVACY POLICY</a> | 
+                <a class="footer-link-inherit" href="mailto:chinprod@gmail.com?subject=Terms%20of%20service">TERMS OF SERVICE</a> | 
+                <a class="footer-link-inherit" href="/ChinProd-Admin/login-admin.html">ADMIN LOGIN</a>
+            </div>
+        </div>
+        
+    </footer>
+    <script src="/api-client.js"></script>
+    <script src="/cart-store.js"></script>
+    <script src="/cart-drawer.js"></script>
+    <script src="product-detail.js"></script>
+</body>
+</html>

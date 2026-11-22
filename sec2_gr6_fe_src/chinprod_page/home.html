@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHINPROD | Home</title>
+
+    
+<!-- CSS ที่ใช้ร่วมกันทุกหน้า -->
+<!-- CSS เฉพาะหน้า Home -->
+<!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/app.css">
+</head>
+
+<body class="home-page">
+
+    <!-- HEADER -->
+    <header class="header" id="header">
+
+        <nav class="navbar">
+
+            <!-- LOGO -->
+            <a href="/chinprod_page/home.html" class="logo">
+                <span class="logo-circle"></span>
+                <span>CHINPROD</span>
+            </a>
+
+            <!-- NAVIGATION LINKS -->
+            <ul class="nav-links" id="nav-links">
+                <li>
+                    <a href="/chinprod_page/home.html" class="active">Home</a>
+                </li>
+                <li>
+                    <a href="/chinprod_product_checkout/products.html">Products</a>
+                </li>
+                <li>
+                    <a href="/chinprod_page/aboutUs.html">About us</a>
+                </li>
+            </ul>
+
+            <!-- ICONS -->
+
+            <div class="nav-icons">
+                <a href="/chinprod-advanced-search-updated/chinprod-advanced-search/index.html" aria-label="Search">
+                    <img src="image/search-w.png" alt="Search">
+                </a>
+                <a href="/chinprod_product_checkout/checkout.html" aria-label="Cart">
+                    <img src="image/cart-w.png" alt="Cart">
+                </a>
+                <a href="/chinprod_page/signup.html" aria-label="Account">
+                    <img src="image/login-w.png" alt="Account">
+                </a>
+
+            </div>
+            <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false"
+                aria-controls="nav-links">
+                <i data-lucide="menu"></i>
+            </button>
+            </div>
+        </nav>
+    </header>
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- HOME SECTION -->
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <h1>CHINPROD</h1>
+                <p>
+                    Jewellery to live in.<br>
+                    The finishing touches for effortless everyday style.
+                </p>
+                <a href="/chinprod_product_checkout/products.html" class="shop-button">
+                    SHOP NOW
+                </a>
+            </div>
+        </section>
+        <!-- SHOP BY CATEGORY -->
+        <section class="categories" id="categories">
+            <h2>Shop By Category</h2>
+            <div class="category-container">
+            <!-- EARRINGS -->
+                <a class="category-card" href="/Category/chinprod-earrings/chinprod-earrings/index.html">
+                    <figure>
+                        <img src="image/teaser-img-E.png" alt="Earrings collection">
+
+                        <figcaption>EARRINGS</figcaption>
+                    </figure>
+                </a>
+                <!-- BRACELETS -->
+                <a class="category-card" href="/Category/Bracelet/index.html">
+                    <figure>
+                        <img src="image/teaser-img-B.png" alt="Bracelets collection">
+                        <figcaption>BRACELETS</figcaption>
+                    </figure>
+
+                </a>
+
+                <!-- NECKLACES -->
+                <a class="category-card" href="/Category/Necklace/index.html">
+                    <figure>
+                        <img src="image/teaser-img-N.png" alt="Necklaces collection">
+
+
+                        <figcaption>NECKLACES</figcaption>
+                    </figure>
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="footer-content">
+
+            <!-- CONTACTS -->
+            <section class="footer-contact">
+
+                <h3>CONTACTS</h3>
+
+                <p>
+                    <i data-lucide="phone"></i>
+                    000-000-0000
+                </p>
+
+                <p>
+                    <i data-lucide="mail"></i>
+                    chinprod@gmail.com
+                </p>
+
+            </section>
+
+            <div class="footer-links">
+
+                <!-- COMPANY -->
+                <section class="footer-column">
+
+                    <h3>COMPANY</h3>
+
+                    <a href="/chinprod_page/aboutUs.html">About us</a>
+
+                </section>
+
+                <!-- SOCIAL -->
+                <section class="footer-column">
+
+                    <h3>SOCIAL</h3>
+
+                    <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">
+                        Facebook
+                    </a>
+
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
+                        Instagram
+                    </a>
+
+                </section>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER BOTTOM -->
+        <div class="footer-bottom">
+
+            <p>
+                2026 © CHINPROD | ALL RIGHTS RESERVED
+            </p>
+
+            <div class="footer-bottom-links">
+
+                <a href="mailto:chinprod@gmail.com?subject=Privacy%20policy">PRIVACY POLICY</a>
+
+                <span>|</span>
+
+                <a href="mailto:chinprod@gmail.com?subject=Terms%20of%20service">TERMS OF SERVICE</a>
+
+                <span>|</span>
+
+                <a href="/ChinProd-Admin/login-admin.html">ADMIN LOGIN</a>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+    <script src="navigation.js"></script>
+    <script src="/cart-store.js"></script>
+    <script src="/cart-drawer.js"></script>
+</body>
+</html>

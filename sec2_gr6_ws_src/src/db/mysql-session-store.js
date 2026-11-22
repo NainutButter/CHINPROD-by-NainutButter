@@ -1,0 +1,82 @@
+const session = require('express-session');
+
+class MySQLSessionStore extends session.Store {
+  constructor(pool) {
+    super();
+    this.pool = pool;
+  }
+
+  get(sessionId, callback) {
+    this.pool.execute(
+      `SELECT session_data
+         FROM app_sessions
+        WHERE session_id = ?
+           AND expires_at > UTC_TIMESTAMP(3)
+        LIMIT 1`,
+      [sessionId]
+    ).then(([rows]) => {
+      if (rows.length === 0) {
+        callback(null, null);
+        return;
+      }
+      callback(null, JSON.parse(rows[0].session_data));
+    }).catch(callback);
+  }
+
+  set(sessionId, sessionData, callback) {
+    let expiresAt;
+    try {
+      expiresAt = this.getExpiry(sessionData);
+    } catch (error) {
+      callback(error);
+      return;
+    }
+    this.pool.execute(
+      `INSERT INTO app_sessions (session_id, expires_at, session_data)
+       VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         expires_at = VALUES(expires_at),
+         session_data = VALUES(session_data)`,
+      [sessionId, expiresAt, JSON.stringify(sessionData)]
+    ).then(() => callback(null)).catch(callback);
+  }
+
+  touch(sessionId, sessionData, callback) {
+    let expiresAt;
+    try {
+      expiresAt = this.getExpiry(sessionData);
+    } catch (error) {
+      callback(error);
+      return;
+    }
+    this.pool.execute(
+      'UPDATE app_sessions SET expires_at = ? WHERE session_id = ?',
+      [expiresAt, sessionId]
+    ).then(() => callback(null)).catch(callback);
+  }
+
+  destroy(sessionId, callback) {
+    this.pool.execute(
+      'DELETE FROM app_sessions WHERE session_id = ?',
+      [sessionId]
+    ).then(() => callback(null)).catch(callback);
+  }
+
+  pruneExpired() {
+    return this.pool.execute(
+      'DELETE FROM app_sessions WHERE expires_at <= UTC_TIMESTAMP(3)'
+    );
+  }
+
+  getExpiry(sessionData) {
+    const expiresAt = sessionData.cookie && sessionData.cookie.expires
+      ? new Date(sessionData.cookie.expires)
+      : new Date(Date.now() + 1000 * 60 * 60 * 24 * 7);
+    if (Number.isNaN(expiresAt.getTime())) {
+      throw new Error('Session cookie expiry is invalid.');
+    }
+    return expiresAt;
+  }
+}
+
+module.exports = { MySQLSessionStore };

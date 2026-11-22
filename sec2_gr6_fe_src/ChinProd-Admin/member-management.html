@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Member Account Management — CHINPROD Jewelry</title>
+
+  <!-- External CSS Link -->
+  <link rel="stylesheet" href="/app.css">
+</head>
+
+<!-- Management Portal Layout: Shared sidebar navigation and Member Account Management workspace -->
+<body class="management-page member-management-page admin-ui">
+  <div id="admin-portal-shell" class="admin-shell">
+
+    <!-- Shared Sidebar: Brand name, Navigation Links between Admin modules, active admin profile and Log Out  -->
+    <aside id="admin-sidebar" aria-label="Administrator Sidebar Navigation">
+      <div>
+        <a href="" class="sidebar-brand">CHINPROD</a>
+
+        <nav aria-label="Admin Modules">
+          <ul class="sidebar-nav-list">
+            <li class="sidebar-nav-item">
+              <a href="product-management.html" class="sidebar-nav-btn ">
+                <img class="sidebar-nav-icon" src="assets/icons/box.png" alt="" /><span>Product Management</span>
+              </a>
+            </li>
+
+            <li class="sidebar-nav-item">
+              <a href="admin-management.html" class="sidebar-nav-btn ">
+                <img class="sidebar-nav-icon" src="assets/icons/admin.png" alt="" /><span>Admin Management</span>
+              </a>
+            </li>
+
+            <li class="sidebar-nav-item">
+              <a href="member-management.html" class="sidebar-nav-btn active">
+                <img class="sidebar-nav-icon" src="assets/icons/member-current.png" alt="" /><span>Member Management</span>
+              </a>
+            </li>
+
+          </ul>
+        </nav>
+      </div>
+
+      <div class="sidebar-admin-footer">
+        <div class="sidebar-admin-info">
+          <span class="sidebar-avatar" aria-hidden="true"><img src="assets/icons/login-admin.png" alt="Admin Avatar"/></span>
+          <span id="current-admin-name">Chin Prod</span>
+        </div>
+        <a href="login-admin.html" class="sidebar-logout-btn" title="Log Out" aria-label="Log out"><img src="assets/icons/Log out.png" alt="" /></a>
+      </div>
+    </aside>
+
+    <!-- Main Content: Member search criteria, member directory table, and pagination -->
+    <main>
+      <section id="member-management-view" aria-label="Member Account Management">
+
+        <!-- Page Header: Module title -->
+        <header class="page-header">
+          <h1 class="page-title">Member Account Management</h1>
+        </header>
+         
+        <!-- Member Search Panel: Search by member ID, username, fullname, email, and Status; an empty search shows all admins
+          ; Status dropdown options are populated from app.js -->
+        <article class="search-panel">
+          <form id="member-search-form" onsubmit="handleMemberSearch(event)">
+            <div class="search-grid-row">
+              <div>
+                <label for="search-member-id">MEMBER ID</label>
+                <input type="text" id="search-member-id" placeholder="M-00" />
+              </div>
+              <div>
+                <label for="search-member-username">USERNAME</label>
+                <input type="text" id="search-member-username" placeholder="ChinProd" />
+              </div>
+              <div>
+                <label for="search-member-fullname">FULL NAME</label>
+                <input type="text" id="search-member-fullname" placeholder="Chin Prod" />
+              </div>
+            </div>
+
+            <div class="search-bottom">
+              <div>
+                <label for="search-member-email">EMAIL ADDRESS</label>
+                <input type="text" id="search-member-email" placeholder="chinprod@gmail.com" />
+              </div>
+              <div>
+                <label for="search-member-status">STATUS</label>
+                <!-- ดึงตัวเลือกสถานะจาก SHARED_SELECT_OPTIONS ใน app.js ให้ตรงกับหน้าจัดการผู้ดูแล -->
+                <select id="search-member-status" data-option-group="statuses" data-placeholder="Select status"></select>
+              </div>
+              <div class="search-actions-group">
+                <button type="submit" class="btn-search">Search</button>
+                <button type="button" class="btn-clear" onclick="resetMemberSearch()">Clear</button>
+              </div>
+            </div>
+          </form>
+        </article>
+        
+        <!-- Member Accounts Data Table: Lists Member records with Edit and Delete actions and pagination are rendered from membersData by app.js. -->
+        <article class="table-card">
+          <div class="table-responsive">
+            <table id="member-data-table" class="data-table">
+              <thead>
+                <tr>
+                  <th>MEMBER ID</th>
+                  <th>USERNAME</th>
+                  <th>FULL NAME</th>
+                  <th>EMAIL ADDRESS</th>
+                  <th>STATUS</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="member-table-body">
+                <!-- Populated dynamically by renderMemberTable() in app.js -->
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Pagination Controls -->
+        <nav class="pagination-bar" data-pagination="members" aria-label="Member Table Pagination">
+        </nav>
+      </section>
+    </main>
+  </div>
+
+  <!-- INTERACTIVE MODALS FOR MEMBER ACCOUNT MANAGEMENT: ฟอร์ม Edit Member
+    หมายเหตุ: หน้าต่างยืนยัน (Confirmation Dialog สำหรับ Update/Delete) ถูกสร้างขึ้นแบบไดนามิกจาก app.js เพื่อลดความซ้ำซ้อน -->
+
+  <!-- Member Edit Modal: Edit form keeps the original registration date read-only while allowing profile updates. -->
+  <div id="edit-member-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-member-title">
+    <article class="modal-dialog record-modal">
+      <header class="modal-header">
+        <h2 id="edit-member-title" class="modal-title">Edit Member Account</h2>
+        <button type="button" class="modal-close-btn" onclick="closeModalById('edit-member-modal')" aria-label="Close modal">&times;</button>
+      </header>
+
+      <form id="edit-member-form" onsubmit="requestUpdateMember(event)">
+        <input type="hidden" id="edit-member-original-id" />
+
+        <div class="form-group">
+          <label for="edit-member-id">MEMBER ID</label>
+          <input type="text" id="edit-member-id" placeholder="M-00" required />
+        </div>
+
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label for="edit-member-fname">FIRST NAME</label>
+            <input type="text" id="edit-member-fname" placeholder="Chin" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-member-lname">LAST NAME</label>
+            <input type="text" id="edit-member-lname" placeholder="Prod" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-member-username">USERNAME</label>
+          <input type="text" id="edit-member-username" placeholder="ChinProd" required />
+        </div>
+
+        <div class="form-group">
+          <label for="edit-member-email">EMAIL ADDRESS</label>
+          <input type="email" id="edit-member-email" placeholder="chinprod@gmail.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="edit-member-phone">PHONE</label>
+          <input type="tel" id="edit-member-phone" placeholder="000-000-0000" inputmode="numeric" maxlength="12" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="edit-member-regdate">REGISTERED DATE</label>
+          <input type="text" id="edit-member-regdate" readonly />
+        </div>
+
+        <div class="form-group">
+          <label for="edit-member-status">STATUS</label>
+          <!-- ใช้ options กลุ่ม statuses จาก app.js -->
+          <select id="edit-member-status" data-option-group="statuses"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-member-address">ADDRESS</label>
+          <textarea id="edit-member-address" rows="2" placeholder="Enter member address"></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary-pill">UPDATE</button>
+      </form>
+    </article>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-notification" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Admin Footer: Copyright notice and quick back to home page links -->
+  <footer id="admin-footer">
+    <div class="footer-inner">
+      <div>2026 &copy; CHINPROD &nbsp;|&nbsp; ALL RIGHTS RESERVED</div>
+      <div class="footer-links">
+        <a href="mailto:chinprod@gmail.com?subject=Privacy%20policy" class="footer-link">PRIVACY POLICY</a><span>|</span>
+        <a href="mailto:chinprod@gmail.com?subject=Terms%20of%20service" class="footer-link">TERMS OF SERVICE</a><span>|</span>
+        <a href="/chinprod_page/home.html" class="footer-link">BACK TO HOME PAGE</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared script populates status options and handles member search, CRUD, and dialogs. -->
+  <script src="js/admin.js"></script>
+  <script src="/api-client.js"></script>
+  <script src="js/admin-api.js"></script>
+</body>
+</html>

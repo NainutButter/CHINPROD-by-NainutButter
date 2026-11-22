@@ -1,0 +1,31 @@
+{
+  "name": "chinprod-webapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CHINPROD integrated Node.js, Express, and MySQL application",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "db:seed-docker-admin": "node scripts/seed-docker-admin.js",
+    "db:seed-local-auth": "node scripts/seed-local-admin.js",
+    "db:import-products": "node scripts/import-products.js",
+    "db:migrate-local-business": "node scripts/migrate-local-business-schema.js",
+    "db:seed-local-admin-account": "node scripts/seed-local-admin-account.js",
+    "smoke:local-auth": "node scripts/smoke-local-auth.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "express-session": "^1.18.1",
+    "mysql2": "^3.11.5"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}

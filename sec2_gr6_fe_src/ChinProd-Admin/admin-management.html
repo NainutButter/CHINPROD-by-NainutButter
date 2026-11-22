@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Account Management — CHINPROD Jewelry</title>
+
+  <!-- External CSS Link -->
+  <link rel="stylesheet" href="/app.css">
+</head>
+
+<!-- Management Portal Layout: Shared sidebar navigation and Admin Account Management workspace -->
+<body class="management-page admin-management-page admin-ui">
+  <div id="admin-portal-shell" class="admin-shell">
+
+    <!-- Shared Sidebar: Brand name, Navigation Links between Admin modules, active admin profile and Log Out  -->
+    <aside id="admin-sidebar" aria-label="Administrator Sidebar Navigation">
+      <div>
+        <a href="" class="sidebar-brand">CHINPROD</a>
+
+        <nav aria-label="Admin Modules">
+          <ul class="sidebar-nav-list">
+            <li class="sidebar-nav-item">
+              <a href="product-management.html" class="sidebar-nav-btn ">
+                <img class="sidebar-nav-icon" src="assets/icons/box.png" alt="" /><span>Product Management</span>
+              </a>
+            </li>
+
+            <li class="sidebar-nav-item">
+              <a href="admin-management.html" class="sidebar-nav-btn active">
+                <img class="sidebar-nav-icon" src="assets/icons/admin-current.png" alt="" /><span>Admin Management</span>
+              </a>
+            </li>
+
+            <li class="sidebar-nav-item">
+              <a href="member-management.html" class="sidebar-nav-btn ">
+                <img class="sidebar-nav-icon" src="assets/icons/member.png" alt="" /><span>Member Management</span>
+              </a>
+            </li>
+
+          </ul>
+        </nav>
+      </div>
+
+      <div class="sidebar-admin-footer">
+        <div class="sidebar-admin-info">
+          <span class="sidebar-avatar" aria-hidden="true"><img src="assets/icons/login-admin.png" alt="Admin Avatar"/></span>
+          <span id="current-admin-name">Chin Prod</span>
+        </div>
+        <a href="login-admin.html" class="sidebar-logout-btn" title="Log Out" aria-label="Log out"><img src="assets/icons/Log out.png" alt="" /></a>
+      </div>
+    </aside>
+
+    <!-- Main Content: Admin account search form, account list table, and pagination -->
+    <main>
+      <section id="admin-management-view" aria-label="Admin Account Management">
+
+        <!-- Page Header: Module title and button to trigger Add New Admin modal -->
+        <header class="page-header">
+          <h1 class="page-title">Admin Account Management</h1>
+          <button type="button" id="btn-open-add-admin" class="btn-add-record" onclick="openAddAdminModal()">+ Add New Admin</button>
+        </header>
+
+        <!-- Admin Search Panel: Search by admin ID, username, fullname, email, and Status; an empty search shows all admins
+         ; Status dropdown options are populated from app.js -->
+        <article class="search-panel">
+          <form id="admin-search-form" onsubmit="handleAdminSearch(event)">
+            <div class="search-grid-row">
+              <div>
+                <label for="search-admin-id">ADMIN ID</label>
+                <input type="text" id="search-admin-id" placeholder="A-00" />
+              </div>
+              <div>
+                <label for="search-admin-username">USERNAME</label>
+                <input type="text" id="search-admin-username" placeholder="ChinProd" />
+              </div>
+              <div>
+                <label for="search-admin-fullname">FULL NAME</label>
+                <input type="text" id="search-admin-fullname" placeholder="Chin Prod" />
+              </div>
+            </div>
+
+            <div class="search-bottom">
+              <div>
+                <label for="search-admin-email">EMAIL ADDRESS</label>
+                <input type="text" id="search-admin-email" placeholder="chinprod@gmail.com" />
+              </div>
+              <div>
+                <label for="search-admin-status">STATUS</label>
+                <!-- ดึงตัวเลือกสถานะจาก SHARED_SELECT_OPTIONS ใน app.js ให้ตรงกับหน้าจัดการสมาชิก -->
+                <select id="search-admin-status" data-option-group="statuses" data-placeholder="Select status"></select>
+              </div>
+              <div class="search-actions-group">
+                <button type="submit" class="btn-search">Search</button>
+                <button type="button" class="btn-clear" onclick="resetAdminSearch()">Clear</button>
+              </div>
+            </div>
+          </form>
+        </article>
+
+        <!-- Admin Accounts Data Table: Lists administrator records with Edit and Delete actions and pagination are rendered from adminsData by app.js. -->
+        <article class="table-card">
+          <div class="table-responsive">
+            <table id="admin-data-table" class="data-table">
+              <thead>
+                <tr>
+                  <th>ADMIN ID</th>
+                  <th>USERNAME</th>
+                  <th>FULL NAME</th>
+                  <th>EMAIL ADDRESS</th>
+                  <th>STATUS</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body">
+                <!-- Populated dynamically by renderAdminTable() in app.js -->
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Pagination Controls -->
+        <nav class="pagination-bar" data-pagination="admins" aria-label="Admin Table Pagination">
+        </nav>
+      </section>
+    </main>
+  </div>
+
+  <!-- INTERACTIVE MODALS FOR ADMIN ACCOUNT MANAGEMENT: ฟอร์ม Add และ Edit Admin
+    หมายเหตุ: หน้าต่างยืนยัน (Confirmation Dialog สำหรับ Update/Delete) ถูกสร้างขึ้นแบบไดนามิกจาก app.js เพื่อลดความซ้ำซ้อน -->
+
+  <!-- Add form creates a new administrator account after the required fields pass validation. -->
+  <div id="add-admin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-admin-title">
+    <article class="modal-dialog record-modal">
+      <header class="modal-header">
+        <h2 id="add-admin-title" class="modal-title">Add New Admin</h2>
+        <button type="button" class="modal-close-btn" onclick="closeModalById('add-admin-modal')" aria-label="Close modal">&times;</button>
+      </header>
+
+      <form id="add-admin-form" onsubmit="submitAddAdmin(event)">
+        <div class="form-group">
+          <label for="add-admin-id">ADMIN ID</label>
+          <input type="text" id="add-admin-id" placeholder="A-00" required />
+        </div>
+
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label for="add-admin-fname">FIRST NAME</label>
+            <input type="text" id="add-admin-fname" placeholder="Chin" required />
+          </div>
+          <div class="form-group">
+            <label for="add-admin-lname">LAST NAME</label>
+            <input type="text" id="add-admin-lname" placeholder="Prod" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="add-admin-email">EMAIL ADDRESS</label>
+          <input type="email" id="add-admin-email" placeholder="chinprod@gmail.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="add-admin-username">USERNAME</label>
+          <input type="text" id="add-admin-username" placeholder="ChinProd" required />
+        </div>
+
+        <div class="form-group">
+          <label for="add-admin-phone">PHONE</label>
+          <input type="tel" id="add-admin-phone" placeholder="000-000-0000" inputmode="numeric" maxlength="12" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="add-admin-password">PASSWORD</label>
+          <div class="password-wrapper">
+            <input type="password" id="add-admin-password" placeholder="At least 8 characters" minlength="8" required />
+            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('add-admin-password', this)" aria-label="Show password"><img src="assets/icons/eye-off.png" alt="" /></button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="add-admin-status">STATUS</label>
+          <!-- ใช้ options กลุ่ม statuses จาก app.js -->
+          <select id="add-admin-status" data-option-group="statuses" data-placeholder="Select status" data-placeholder-disabled required></select>
+        </div>
+
+        <button type="submit" class="btn-primary-pill">ADD NEW ADMIN</button>
+      </form>
+    </article>
+  </div>
+
+  <!-- Admin Edit Modal -->
+  <div id="edit-admin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-admin-title">
+    <article class="modal-dialog record-modal">
+      <header class="modal-header">
+        <h2 id="edit-admin-title" class="modal-title">Edit Account</h2>
+        <button type="button" class="modal-close-btn" onclick="closeModalById('edit-admin-modal')" aria-label="Close modal">&times;</button>
+      </header>
+
+      <form id="edit-admin-form" onsubmit="requestUpdateAdmin(event)">
+        <input type="hidden" id="edit-admin-original-id" />
+
+        <div class="form-group">
+          <label for="edit-admin-id">ADMIN ID</label>
+          <input type="text" id="edit-admin-id" placeholder="A-00" required />
+        </div>
+
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label for="edit-admin-fname">FIRST NAME</label>
+            <input type="text" id="edit-admin-fname" placeholder="Chin" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-admin-lname">LAST NAME</label>
+            <input type="text" id="edit-admin-lname" placeholder="Prod" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-admin-email">EMAIL ADDRESS</label>
+          <input type="email" id="edit-admin-email" placeholder="chinprod@gmail.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="edit-admin-username">USERNAME</label>
+          <input type="text" id="edit-admin-username" placeholder="ChinProd" required />
+        </div>
+
+        <div class="form-group">
+          <label for="edit-admin-phone">PHONE</label>
+          <input type="tel" id="edit-admin-phone" placeholder="000-000-0000" inputmode="numeric" maxlength="12" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="edit-admin-status">STATUS</label>
+          <!-- ใช้ options กลุ่ม statuses จาก app.js -->
+          <select id="edit-admin-status" data-option-group="statuses"></select>
+        </div>
+
+        <button type="submit" class="btn-primary-pill">UPDATE</button>
+      </form>
+    </article>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-notification" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Admin Footer: Copyright notice and quick back to home page links -->
+  <footer id="admin-footer">
+    <div class="footer-inner">
+      <div>2026 &copy; CHINPROD &nbsp;|&nbsp; ALL RIGHTS RESERVED</div>
+      <div class="footer-links">
+        <a href="mailto:chinprod@gmail.com?subject=Privacy%20policy" class="footer-link">PRIVACY POLICY</a><span>|</span>
+        <a href="mailto:chinprod@gmail.com?subject=Terms%20of%20service" class="footer-link">TERMS OF SERVICE</a><span>|</span>
+        <a href="/chinprod_page/home.html" class="footer-link">BACK TO HOME PAGE</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared script populates status options and handles admin search, CRUD, and dialogs. -->
+  <script src="js/admin.js"></script>
+  <script src="/api-client.js"></script>
+  <script src="js/admin-api.js"></script>
+</body>
+</html>

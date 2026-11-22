@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CHINPROD | Sign Up</title>
+
+    <!-- Bootstrap 5: Form Validation -->
+<!-- Google Fonts -->
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+<!-- Shared CSS and Authentication CSS -->
+
+  <link rel="stylesheet" href="/app.css">
+</head>
+
+<body class="login-page signup-page">
+
+    <!-- =========================
+         HEADER & NAVIGATION
+    ========================= -->
+
+    <header id="header">
+
+        <nav class="navbar" aria-label="Main navigation">
+
+            <!-- Website Logo -->
+            <a href="/chinprod_page/home.html" class="logo">
+                <span class="logo-circle"></span>
+                <span>CHINPROD</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <ul class="nav-links" id="nav-links">
+                <li>
+                    <a href="/chinprod_page/home.html">Home</a>
+                </li>
+                <li>
+                    <a href="/chinprod_product_checkout/products.html">Products</a>
+                </li>
+                <li>
+                    <a href="/chinprod_page/aboutUs.html">About us</a>
+                </li>
+            </ul>
+
+            <!-- Navigation Icons -->
+            <div class="nav-icons">
+
+                <!-- Search -->
+                <a href="/chinprod-advanced-search-updated/chinprod-advanced-search/index.html"
+                   aria-label="Search products">
+
+                    <img src="image/search.png" alt="">
+                </a>
+
+                <!-- Shopping Cart -->
+                <a href="/chinprod_product_checkout/checkout.html"
+                   aria-label="Shopping cart">
+
+                    <img src="image/cart.png" alt="">
+                </a>
+
+                <!-- Account -->
+                <a href="/chinprod_page/signin.html"
+                   class="account-active"
+                   aria-label="Account">
+
+                    <img src="image/login.png" alt="">
+                </a>
+
+                <!-- Mobile Menu -->
+                <button type="button"
+                        class="menu-toggle"
+                        id="menu-toggle"
+                        aria-label="Toggle menu"
+                        aria-expanded="false"
+                        aria-controls="nav-links">
+
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M3 6h18M3 12h18M3 18h18"></path>
+                    </svg>
+
+                </button>
+
+            </div>
+        </nav>
+    </header>
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================= -->
+    <main class="auth-layout">
+        <!-- Left Image -->
+        <section class="auth-image"
+                 aria-label="CHINPROD jewellery collection">
+
+            <img src="image/Visual-Panel.png"
+                 alt="CHINPROD jewellery collection">
+
+        </section>
+        <!-- Right Sign Up Content -->
+        <section class="auth-content">
+
+            <h1>CHINPROD</h1>
+
+            <!-- Sign In / Sign Up Navigation -->
+            <nav class="auth-tabs"
+                 aria-label="Account navigation">
+
+                <a href="signin.html">
+                    SIGN IN
+                </a>
+
+                <a href="signup.html" class="active" aria-current="page">
+                    SIGN UP
+                </a>
+
+            </nav>
+            <!-- Registration Form -->
+            <section class="auth-form-section">
+                <h2>Create an account</h2>
+                <p class="auth-description">
+                    Join CHINPROD for exclusive access
+                    to jewellery collections.
+                </p>
+
+                <form id="signup-form" novalidate>
+
+                    <!-- USERNAME -->
+                    <div class="form-group">
+
+                        <label for="username">
+                            USERNAME
+                        </label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            class="form-control"
+                            placeholder="Choose a username"
+                            minlength="4"
+                            maxlength="50"
+                            pattern="[A-Za-z0-9_.]{4,50}"
+                            autocomplete="username"
+                            aria-describedby="username-feedback"
+                            required>
+
+                        <div class="invalid-feedback"
+                             id="username-feedback">
+                            Username must contain 4-50 characters
+                            using letters, numbers, _ or .
+                        </div>
+
+                    </div>
+                    <!-- FIRST NAME / LAST NAME -->
+                    <div class="name-row">
+                        <!-- First Name -->
+                        <div class="form-group">
+                            <label for="first-name">
+                                FIRST NAME
+                            </label>
+                            <input
+                                type="text"
+                                id="first-name"
+                                class="form-control"
+                                placeholder="First name"
+                                maxlength="50"
+                                autocomplete="given-name"
+                                aria-describedby="firstname-feedback"
+                                required>
+                            <div class="invalid-feedback"
+                                 id="firstname-feedback">
+                                Please enter your first name.
+                            </div>
+                        </div>
+                        <!-- Last Name -->
+                        <div class="form-group">
+                            <label for="last-name">
+                                LAST NAME
+                            </label>
+                            <input
+                                type="text" id="last-name" class="form-control" placeholder="Last name"
+                                maxlength="50"
+                                autocomplete="family-name"
+                                aria-describedby="lastname-feedback"
+                                required>
+                            <div class="invalid-feedback"
+                                 id="lastname-feedback">
+                                Please enter your last name.
+                            </div>
+                        </div>
+                    </div>
+                    <!-- EMAIL -->
+                    <div class="form-group">
+
+                        <label for="signup-email">
+                            EMAIL ADDRESS
+                        </label>
+
+                        <input
+                            type="email"
+                            id="signup-email"
+                            class="form-control"
+                            placeholder="example@email.com"
+                            maxlength="100"
+                            autocomplete="email"
+                            aria-describedby="email-feedback"
+                            required>
+
+                        <div class="invalid-feedback"
+                             id="email-feedback">
+                            Please enter a valid email address.
+                        </div>
+
+                    </div>
+
+                    <!-- PHONE NUMBER -->
+                    <div class="form-group">
+
+                        <label for="phone">
+                            PHONE NUMBER
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="phone"
+                            class="form-control"
+                            placeholder="xxx-xxx-xxxx"
+                            maxlength="15"
+                            autocomplete="tel"
+                            aria-describedby="phone-feedback"
+                            required>
+                        <div class="invalid-feedback"
+                             id="phone-feedback">
+                            Please enter a valid Thai mobile number.
+                        </div>
+
+                    </div>
+                    <!-- PASSWORD -->
+                    <div class="form-group">
+                        <label for="signup-password">
+                            CREATE PASSWORD
+                        </label>
+                        <div class="password-wrapper">
+                            <input
+                                type="password"
+                                id="signup-password"
+                                class="form-control"
+                                placeholder="At least 8 characters"
+                                minlength="8"
+                                pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}"
+                                autocomplete="new-password"
+                                aria-describedby="password-feedback"
+                                required>
+                            <!-- Show / Hide Password -->
+                            <button type="button"
+                                    class="toggle-password"
+                                    id="toggle-password"
+                                    aria-label="Show password"
+                                    aria-pressed="false">
+                                <img src="image/eye-off.png"
+                                     alt="" class="eye-icon">
+                            </button>
+                        </div>
+                        <div class="invalid-feedback"
+                             id="password-feedback">
+                            Password must contain at least
+                            8 characters, uppercase,
+                            lowercase and a number.
+                        </div>
+
+                    </div>
+
+                    <!-- FORM MESSAGE -->
+                    <p id="signup-message"
+                       class="form-message"
+                       role="status"
+                       aria-live="polite"></p>
+
+                    <!-- SUBMIT BUTTON -->
+                    <button type="submit"
+                            class="auth-submit">
+                        CREATE ACCOUNT
+                    </button>
+
+                </form>
+            </section>
+        </section>
+    </main>
+
+    <!-- =========================
+         SHARED FOOTER
+    ========================= -->
+
+    <footer class="footer">
+
+        <div class="footer-content">
+
+            <!-- Contact Information -->
+            <section class="footer-contact">
+
+                <h3>CONTACTS</h3>
+
+                <p>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M6.6 3.8 9 3.2l2 4.7-2 1.5a15 15 0 0 0 5.6 5.6l1.5-2 4.7 2-.6 2.4c-.3 1.1-1.3 1.8-2.4 1.7A16.7 16.7 0 0 1 4.9 6.2c-.1-1.1.6-2.1 1.7-2.4Z"></path>
+                    </svg>
+                    000-000-0000
+                </p>
+
+                <p>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="5" width="18" height="14" rx="1"></rect>
+                        <path d="m3 7 9 6 9-6"></path>
+                    </svg>
+                    chinprod@gmail.com
+                </p>
+
+            </section>
+
+            <!-- Company and Social Links -->
+            <div class="footer-links">
+
+                <!-- Company -->
+                <section class="footer-column">
+
+                    <h3>COMPANY</h3>
+
+                    <a href="/chinprod_page/aboutUs.html">
+                        About us
+                    </a>
+
+                    <a href="/chinprod_page/aboutUs.html#team">
+                        Our Team
+                    </a>
+
+                </section>
+
+                <!-- Social -->
+                <section class="footer-column">
+
+                    <h3>SOCIAL</h3>
+
+                    <a href="https://www.facebook.com/"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Facebook
+                    </a>
+
+                    <a href="https://www.instagram.com/"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Instagram
+                    </a>
+
+                </section>
+
+            </div>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="footer-bottom">
+
+            <p>
+                2026 © CHINPROD | ALL RIGHTS RESERVED
+            </p>
+
+            <div class="footer-bottom-links">
+                <a href="mailto:chinprod@gmail.com?subject=Privacy%20policy">
+                    PRIVACY POLICY
+                </a>
+                <span>|</span>
+                <a href="mailto:chinprod@gmail.com?subject=Terms%20of%20service">
+                    TERMS OF SERVICE
+                </a>
+                <span>|</span>
+                <a href="/ChinProd-Admin/login-admin.html">
+                    ADMIN LOGIN
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================
+         SUCCESS POPUP
+         Front-end demonstration
+    ========================= -->
+
+    <div class="success-overlay hidden"
+         id="success-overlay">
+
+        <section class="success-modal"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="success-title">
+           
+            <!-- Success Title -->
+            <h2 id="success-title">
+                Registration Demo Complete!
+            </h2>
+            <!-- Action Button -->
+            <button type="button"
+                    id="success-button"
+                    class="success-button">
+                GO TO SIGN IN
+            </button>
+        </section>
+    </div>
+
+    <!-- =========================
+         EXTERNAL JAVASCRIPT
+    ========================= -->
+
+    <script src="navigation.js"></script>
+    <script src="auth-client.js"></script>
+    <!-- Shared Navigation and Sign Up JavaScript -->
+    <script src="script.js"></script>
+    <script src="/cart-store.js"></script>
+    <script src="/cart-drawer.js"></script>
+
+</body>
+</html>

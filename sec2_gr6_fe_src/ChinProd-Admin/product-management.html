@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Management — CHINPROD Jewelry</title>
+
+  <!-- External CSS Link -->
+  <link rel="stylesheet" href="/app.css">
+</head>
+
+<!-- Management Portal Layout: Shared sidebar navigation and Product Management workspace -->
+<body class="management-page product-management-page admin-ui">
+  <div id="admin-portal-shell" class="admin-shell">
+
+    <!-- Shared Sidebar: Brand name, Navigation Links between Admin modules, active admin profile and Log Out  -->
+    <aside id="admin-sidebar" aria-label="Administrator Sidebar Navigation">
+      <div>
+        <a href="" class="sidebar-brand">CHINPROD</a>
+
+        <nav aria-label="Admin Modules">
+          <ul class="sidebar-nav-list">
+            <li class="sidebar-nav-item">
+              <a href="product-management.html" class="sidebar-nav-btn active">
+                <img class="sidebar-nav-icon" src="assets/icons/box-current.png" alt="" /><span>Product Management</span>
+              </a>
+            </li>
+
+            <li class="sidebar-nav-item">
+              <a href="admin-management.html" class="sidebar-nav-btn ">
+                <img class="sidebar-nav-icon" src="assets/icons/admin.png" alt="" /><span>Admin Management</span>
+              </a>
+            </li>
+
+            <li class="sidebar-nav-item">
+              <a href="member-management.html" class="sidebar-nav-btn ">
+                <img class="sidebar-nav-icon" src="assets/icons/member.png" alt="" /><span>Member Management</span>
+              </a>
+            </li>
+
+          </ul>
+        </nav>
+      </div>
+
+      <div class="sidebar-admin-footer">
+        <div class="sidebar-admin-info">
+          <span class="sidebar-avatar" aria-hidden="true"><img src="assets/icons/login-admin.png" alt="Admin Avatar"/></span>
+          <span id="current-admin-name">Chin Prod</span>
+        </div>
+        <a href="login-admin.html" class="sidebar-logout-btn" title="Log Out" aria-label="Log out"><img src="assets/icons/Log out.png" alt="" /></a>
+      </div>
+    </aside>
+
+    <!-- Main Content: Product multi-criteria search, data table, and pagination -->
+    <main>
+      <section id="product-management-view" aria-label="Product Management">
+
+        <!-- Page Header: Module title and button to open Add New Product modal -->
+        <header class="page-header">
+          <h1 class="page-title">Product Management</h1>
+          <button type="button" id="btn-open-add-product" class="btn-add-record" onclick="openAddProductModal()">+ Add New Product</button>
+        </header>
+
+        <!-- Product Search Panel: Search by product code, product name, price range, category, and material; an empty search shows the full catalog
+          ; Category, Material dropdown options are populated from app.js -->
+        <article class="search-panel">
+          <form id="product-search-form" onsubmit="handleProductSearch(event)">
+            <div class="search-grid-row">
+              <div>
+                <label for="search-prod-code">PRODUCT CODE</label>
+                <input type="text" id="search-prod-code" placeholder="XX-X-XX-XX" maxlength="11"/>
+              </div>
+
+              <div>
+                <label for="search-prod-name">PRODUCT NAME</label>
+                <input type="text" id="search-prod-name" placeholder="Search by name"/>
+              </div>
+
+              <div>
+                <label for="search-prod-price">PRICE RANGE</label>
+                <div class="price-range-inputs">
+                  <label class="visually-hidden" for="search-prod-min-price">Minimum price</label>
+                  <input type="number" id="search-prod-min-price" placeholder="Minimum Price" min="0" step="1"/>
+                  <label class="visually-hidden" for="search-prod-max-price">Maximum price</label>
+                  <input type="number" id="search-prod-max-price" placeholder="Maximum Price" min="0" step="1"/>
+                </div>
+              </div>
+            </div>
+
+            <div class="search-bottom">
+              <div>
+                <label for="search-prod-category">CATEGORY</label>
+                <!-- ดึง options จาก SHARED_SELECT_OPTIONS ใน app.js ผ่าน data-option-group เพื่อให้ทุกหน้าใช้รายการเดียวกัน -->
+                <select id="search-prod-category" name="category" data-option-group="categories" data-placeholder="Select category"></select>
+              </div>
+
+              <div>
+                <span id="material-label" class="label-like-text">MATERIAL</span>
+                <details class="material-multi-select search-material-multi-select" id="search-prod-material" aria-labelledby="material-label">
+                  <summary class="material-select-summary"><span class="placeholder">Select material</span></summary>
+                  <!-- app.js สร้างรายการจาก MATERIAL_OPTIONS ที่ใช้ร่วมกับฟอร์ม Add/Edit Product -->
+                  <div class="material-options">
+                  </div>
+                </details>
+              </div>
+
+              <div class="search-actions-group">
+                <button type="submit" class="btn-search">Search</button>
+                <button type="button" class="btn-clear" onclick="resetProductSearch()">Clear</button>
+              </div>
+            </div>
+          </form>
+        </article>
+
+        <!-- Product Catalog Table: Displays product records with Edit, Delete action buttons and pagination are rendered from productsData by app.js. -->
+        <article class="table-card">
+          <div class="table-responsive">
+            <table id="product-data-table" class="data-table">
+              <thead>
+                <tr>
+                  <th>PRODUCT CODE</th>
+                  <th>IMAGE</th>
+                  <th>NAME</th>
+                  <th>CATEGORY</th>
+                  <th>PRICE</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="product-table-body">
+                <!-- Populated dynamically by renderProductTable() in app.js -->
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Pagination Controls -->
+        <nav class="pagination-bar" data-pagination="products" aria-label="Product Table Pagination"></nav>
+      </section>
+    </main>
+  </div>
+   
+  <!-- INTERACTIVE MODALS FOR PRODUCT MANAGEMENT: ฟอร์ม Add และ Edit สินค้า
+    หมายเหตุ: หน้าต่างยืนยัน (Confirmation Dialog สำหรับ Update/Delete) ถูกสร้างขึ้นแบบไดนามิกจาก app.js เพื่อลดความซ้ำซ้อน -->
+
+  <!-- Add form collects the product fields and image uploads before inserting a new catalog row. -->
+  <div id="add-product-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-prod-title">
+    <article class="modal-dialog record-modal">
+      <header class="modal-header">
+        <h2 id="add-prod-title" class="modal-title">Add New Product</h2>
+        <button type="button" class="modal-close-btn" onclick="closeModalById('add-product-modal')" aria-label="Close modal">&times;</button>
+      </header>
+
+      <form id="add-product-form" onsubmit="submitAddProduct(event)">
+        <div class="form-group">
+          <label for="add-prod-code">PRODUCT CODE</label>
+          <input type="text" id="add-prod-code" placeholder="XX-X-XX-XX" maxlength="20" required />
+        </div>
+
+        <div class="form-group">
+          <label for="add-prod-name">PRODUCT NAME</label>
+          <input type="text" id="add-prod-name" placeholder="Chin Prod" required />
+        </div>
+
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label for="add-prod-category">CATEGORY</label>
+            <!-- ใช้ options กลุ่ม categories จาก app.js เพื่อให้รายการตรงกันทุกจุด -->
+            <select id="add-prod-category" data-option-group="categories" data-placeholder="Select category" data-placeholder-disabled required></select>
+          </div>
+          <div class="form-group">
+            <label for="add-prod-material">MATERIAL</label>
+            <details class="material-multi-select" id="add-prod-material">
+              <summary id="add-prod-material-summary" class="material-select-summary"><span>Select material</span></summary>
+              <!-- เว้นรายการไว้ให้ app.js สร้างจาก MATERIAL_OPTIONS -->
+              <div class="material-options">
+              </div>
+            </details>
+            <input type="text" id="add-prod-material-other" maxlength="255" placeholder="Additional material details (optional)" />
+          </div>
+        </div>
+
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label for="add-prod-size">SIZE</label>
+            <!-- ใช้ options กลุ่ม sizes จาก app.js -->
+            <select id="add-prod-size" data-option-group="sizes" data-placeholder="Select size" data-placeholder-disabled></select>
+          </div>
+          <div class="form-group">
+            <label for="add-prod-weight">WEIGHT</label>
+            <input type="number" id="add-prod-weight" placeholder="0.00g" step="0.1" min="0" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="add-prod-price">PRICE</label>
+          <div class="currency-input-wrap">
+            <input type="number" id="add-prod-price" placeholder="0.00" step="1" min="0" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="add-prod-dimensions">DIMENSIONS</label>
+          <textarea id="add-prod-dimensions" rows="2" placeholder="0mm (h) x 0mm (w)"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="add-prod-description">DESCRIPTION</label>
+          <textarea id="add-prod-description" rows="2" placeholder="Enter detailed product description, design story or key features..."></textarea>
+        </div>
+
+        <!-- Upload Grid: พื้นที่สำหรับอัปโหลดรูปภาพสินค้า 2 ช่อง (รูปหลัก และรูปเพิ่มเติม) -->
+        <div class="upload-grid">
+
+          <!-- ช่องที่ 1: อัปโหลดรูปภาพหลักของสินค้า (Product Image) -->
+          <div>
+            <label>PRODUCT IMAGE</label>
+            <!-- Dropzone: รองรับการลากวางไฟล์ (Drag & Drop) และคลิกเพื่อเลือกไฟล์ PNG/JPG -->
+            <label class="upload-dropzone" for="add-prod-image" ondragover="event.preventDefault(); this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleProductImageDrop(event, 'add', 'image', 'add-prod-image')">
+              <input id="add-prod-image" class="upload-file-input" type="file" accept="image/png,image/jpeg" onchange="handleProductImageSelection('add', 'image', this)" />
+              <img class="upload-icon" src="assets/icons/upload-cloud.png" alt="" aria-hidden="true" />
+              <span class="upload-copy">Drop image here<br/><small>PNG or JPG</small></span>
+              <!-- พรีวิวรูปภาพหลังจากเลือกไฟล์ -->
+              <img id="add-prod-image-preview" class="upload-preview-img" alt="Product image preview" hidden />
+            </label>
+          </div>
+
+          <!-- ช่องที่ 2: อัปโหลดรูปภาพเพิ่มเติมของสินค้า (Additional Image) -->
+          <div>
+            <label>ADDITIONAL IMAGE</label>
+            <!-- Dropzone: รองรับการลากวางไฟล์ (Drag & Drop) และคลิกเพื่อเลือกไฟล์ PNG/JPG รูปภาพเสริม -->
+            <label class="upload-dropzone" for="add-prod-additional-image" ondragover="event.preventDefault(); this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleProductImageDrop(event, 'add', 'additionalImage', 'add-prod-additional-image')">
+              <input id="add-prod-additional-image" class="upload-file-input" type="file" accept="image/png,image/jpeg" onchange="handleProductImageSelection('add', 'additionalImage', this)" />
+              <img class="upload-icon" src="assets/icons/upload-cloud.png" alt="" aria-hidden="true" />
+              <span class="upload-copy">Drop image here or click to upload<br/><small>PNG or JPG</small></span>
+              <!-- พรีวิวรูปภาพหลังจากเลือกไฟล์ -->
+              <img id="add-prod-additional-image-preview" class="upload-preview-img" alt="Additional image preview" hidden />
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary-pill">ADD NEW PRODUCT</button>
+      </form>
+    </article>
+  </div>
+
+  <!-- Product Edit Modal -->
+  <div id="edit-product-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-prod-title">
+    <article class="modal-dialog record-modal">
+      <header class="modal-header">
+        <h2 id="edit-prod-title" class="modal-title">Edit Product</h2>
+        <button type="button" class="modal-close-btn" onclick="closeModalById('edit-product-modal')" aria-label="Close modal">&times;</button>
+      </header>
+
+      <form id="edit-product-form" onsubmit="requestUpdateProduct(event)"> <!-- ใช้ requestUpdateProduct(event) เพื่อยืนยันการ Update จาก app.js -->
+        <input type="hidden" id="edit-prod-original-code" />
+
+        <div class="form-group">
+          <label for="edit-prod-code">PRODUCT CODE</label>
+          <input type="text" id="edit-prod-code" placeholder="XX-X-XX-XX" maxlength="20" required />
+        </div>
+
+        <div class="form-group">
+          <label for="edit-prod-name">PRODUCT NAME</label>
+          <input type="text" id="edit-prod-name" placeholder="Product name" required />
+        </div>
+
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label for="edit-prod-category">CATEGORY</label>
+            <!-- ใช้ options กลุ่ม categories จาก app.js เพื่อให้รายการตรงกันทุกจุด -->
+            <select id="edit-prod-category" data-option-group="categories"></select>
+          </div>
+          <div class="form-group">
+            <label for="edit-prod-material">MATERIAL</label>
+            <details class="material-multi-select" id="edit-prod-material">
+              <summary id="edit-prod-material-summary" class="material-select-summary"><span>Select material</span></summary>
+              <!-- เว้นรายการไว้ให้ app.js สร้างจาก MATERIAL_OPTIONS -->
+              <div class="material-options">
+              </div>
+            </details>
+            <input type="text" id="edit-prod-material-other" maxlength="255" placeholder="Additional material details (optional)" />
+          </div>
+        </div>
+
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label for="edit-prod-size">SIZE</label>
+            <!-- ใช้ options กลุ่ม sizes จาก app.js -->
+            <select id="edit-prod-size" data-option-group="sizes"></select>
+          </div>
+          <div class="form-group">
+            <label for="edit-prod-weight">WEIGHT</label>
+            <input type="number" id="edit-prod-weight" placeholder="0.0" step="0.1" min="0" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-prod-price">PRICE</label>
+          <div class="currency-input-wrap">
+            <input type="number" id="edit-prod-price" placeholder="0.00" step="1" min="0" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-prod-dimensions">DIMENSIONS</label>
+          <textarea id="edit-prod-dimensions" rows="3" placeholder="0mm (h) x 0mm (w)"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-prod-description">DESCRIPTION</label>
+          <textarea id="edit-prod-description" rows="2" placeholder="Enter product description"></textarea>
+        </div>
+
+        <!-- Product Image Upload Grid: รองรับการลากวาง (Drag & Drop) และเลือกไฟล์รูปภาพหลัก/เพิ่มเติม (PNG, JPG) -->
+        <div class="upload-grid">
+          <div>
+            <label>PRODUCT IMAGE</label>
+            <label class="upload-dropzone has-image" for="edit-prod-image" ondragover="event.preventDefault(); this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleProductImageDrop(event, 'edit', 'image', 'edit-prod-image')">
+              <input id="edit-prod-image" class="upload-file-input" type="file" accept="image/png,image/jpeg" onchange="handleProductImageSelection('edit', 'image', this)" />
+              <img id="edit-prod-img-preview" src="assets/products/p1-e-g.png" alt="Product Preview" class="upload-preview-img" />
+            </label>
+          </div>
+          <div>
+            <label>ADDITIONAL IMAGE</label>
+            <label class="upload-dropzone has-image" for="edit-prod-additional-image" ondragover="event.preventDefault(); this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleProductImageDrop(event, 'edit', 'additionalImage', 'edit-prod-additional-image')">
+              <input id="edit-prod-additional-image" class="upload-file-input" type="file" accept="image/png,image/jpeg" onchange="handleProductImageSelection('edit', 'additionalImage', this)" />
+              <img id="edit-prod-add-img-preview" src="assets/products/p1-e-g.png" alt="Additional Preview" class="upload-preview-img" />
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary-pill">UPDATE</button>
+      </form>
+    </article>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-notification" class="toast-banner" role="status" aria-live="polite"></div>
+
+
+  <!-- Admin Footer: Copyright notice and quick back to home page links -->
+  <footer id="admin-footer">
+    <div class="footer-inner">
+      <div>2026 &copy; CHINPROD &nbsp;|&nbsp; ALL RIGHTS RESERVED</div>
+      <div class="footer-links">
+        <a href="" class="footer-link">PRIVACY POLICY</a><span>|</span>
+        <a href="" class="footer-link">TERMS OF SERVICE</a><span>|</span>
+        <a href="/chinprod_page/home.html" class="footer-link">BACK TO HOME PAGE</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared script populates filters and handles product search, table actions, and dialogs. -->
+  <script src="js/admin.js"></script>
+  <script src="/api-client.js"></script>
+  <script src="js/admin-api.js"></script>
+</body>
+</html>

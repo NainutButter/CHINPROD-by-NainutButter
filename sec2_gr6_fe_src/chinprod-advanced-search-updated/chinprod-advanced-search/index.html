@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHINPROD | Advanced Search</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body class="advanced-search-page">
+  <header class="site-header">
+    <a class="brand" href="/chinprod_page/home.html" aria-label="CHINPROD Home">
+      <span class="brand-mark"></span>
+      <span>CHINPROD</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/chinprod_page/home.html">Home</a>
+      <a href="/chinprod_product_checkout/products.html">Products</a>
+      <a href="/chinprod_page/aboutUs.html">About us</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-button" type="button" aria-label="Search">
+        <img src="/chinprod_page/image/search.png" alt="">
+      </button>
+      <button class="icon-button" type="button" aria-label="Shopping bag">
+        <img src="/chinprod_page/image/cart.png" alt="">
+      </button>
+      <button class="icon-button" type="button" aria-label="Account">
+        <img src="/chinprod_page/image/login.png" alt="">
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="search-hero">
+      <div class="hero-image" role="img" aria-label="Gold jewellery styling"></div>
+
+      <div class="search-panel">
+        <h1>Advanced Search</h1>
+        <form id="searchForm">
+          <div class="field product-name-field">
+            <label for="productName">PRODUCT NAME</label>
+            <input id="productName" name="productName" type="text" placeholder="Enter product name">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="category">CATEGORY</label>
+              <div class="select-wrap">
+                <select id="category" name="category">
+                  <option value="">All Categories</option>
+                  <option value="Earrings">Earrings</option>
+                  <option value="Bracelets">Bracelets</option>
+                  <option value="Necklaces">Necklaces</option>
+                </select>
+                <img src="assets/chevron-down.png" alt="">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="material">MATERIAL</label>
+              <div class="select-wrap">
+                <select id="material" name="material">
+                  <option value="">All Materials</option>
+                  <option>18ct Gold Plated</option>
+                  <option>Silver Plated on Brass</option>
+                  <option>18ct Recycled Gold Plated on Brass</option>
+                  <option>Recycled Sterling Silver Plating on Brass</option>
+                  <option>18ct Gold Plated Vermeil on Sterling Silver</option>
+                  <option>Silver Plated on Sterling Silver</option>
+                  <option>Recycled Sterling Silver</option>
+                  <option>18ct Recycled Gold Plating on Brass</option>
+                  <option>14ct Solid Gold</option>
+                  <option>Sterling Silver</option>
+                  <option>Pearl</option>
+                </select>
+                <img src="assets/chevron-down.png" alt="">
+              </div>
+            </div>
+          </div>
+
+          <div class="field price-field">
+            <label>PRICE RANGE</label>
+            <div class="price-inputs">
+              <input id="minPrice" name="minPrice" type="number" min="0" step="0.01" placeholder="Min price">
+              <input id="maxPrice" name="maxPrice" type="number" min="0" step="0.01" placeholder="Max price">
+            </div>
+            <p class="validation-message" id="validationMessage" aria-live="polite"></p>
+          </div>
+
+          <div class="form-actions">
+            <button class="search-button" type="submit">Search</button>
+            <button class="clear-button" type="reset">Clear</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="results-section">
+      <div class="results-heading">
+        <div class="results-title">
+          <h2>Curated Findings</h2>
+          <span class="item-count" id="itemCount">( 0 items )</span>
+        </div>
+        <label class="sort-control" for="sortBy">
+          <span>Sort by:</span>
+          <select id="sortBy" aria-label="Sort products">
+            <option value="newest">New Collections</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="name">Product Name</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon" aria-hidden="true">◇</div>
+        <h3>No products available yet</h3>
+        <p>Products that match your search will appear here.</p>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+
+      <div class="pagination" id="pagination" aria-label="Pagination"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="contact-info">
+        <h3>CONTACTS</h3>
+        <p><span class="footer-symbol">♧</span> 000-000-0000</p>
+        <p><span class="footer-symbol">✉</span> chinprod@gmail.com</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h3>COMPANY</h3>
+          <a href="/chinprod_page/aboutUs.html">About us</a>
+          <a href="/chinprod_page/aboutUs.html#team">Our Team</a>
+        </div>
+        <div>
+          <h3>SOCIAL</h3>
+          <a href="https://www.facebook.com/">Facebook</a>
+          <a href="https://www.instagram.com/">Instagram</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>2026 © CHINPROD&nbsp; | &nbsp;ALL RIGHTS RESERVED</span>
+      <div>
+        <a href="mailto:chinprod@gmail.com?subject=Privacy%20policy">PRIVACY POLICY</a>
+        <span>|</span>
+        <a href="mailto:chinprod@gmail.com?subject=Terms%20of%20service">TERMS OF SERVICE</a>
+        <span>|</span>
+        <a href="/ChinProd-Admin/login-admin.html">ADMIN LOGIN</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/api-client.js"></script>
+  <script src="/cart-store.js"></script>
+  <script src="/cart-drawer.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
