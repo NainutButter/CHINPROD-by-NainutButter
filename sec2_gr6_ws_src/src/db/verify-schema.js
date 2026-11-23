@@ -1,3 +1,8 @@
+/**
+ * ตรวจความพร้อมของ schema และบัญชีผู้ดูแลเริ่มต้นก่อนให้ backend ทำงาน
+ * รับ pool และรหัสบัญชีผู้ดูแลที่ต้องมีสถานะใช้งาน; คืน Promise ที่สำเร็จเมื่อพบตาราง/คอลัมน์ที่จำเป็น
+ * อ่าน metadata จาก INFORMATION_SCHEMA และโยน Error พร้อมรายละเอียดเมื่อ schema ไม่ตรงตามข้อกำหนด
+ */
 async function verifySchema(pool, defaultAdminAccountId) {
   await pool.query('SELECT 1');
 
@@ -8,7 +13,13 @@ async function verifySchema(pool, defaultAdminAccountId) {
         AND TABLE_NAME = 'Member_Account'`
   );
   const memberColumnMap = new Map(
-    memberColumns.map((column) => [column.COLUMN_NAME, column.EXTRA])
+    memberColumns.map(
+      /**
+       * แปลง metadata คอลัมน์สมาชิกเป็นคู่ชื่อ/คุณสมบัติ EXTRA สำหรับตรวจ AUTO_INCREMENT
+       * รับ metadata ของคอลัมน์หนึ่งแถวและคืนอาร์เรย์สองค่า
+       */
+      (column) => [column.COLUMN_NAME, column.EXTRA]
+    )
   );
   const requiredMemberColumns = [
     'Member_Account_ID',
@@ -55,7 +66,12 @@ async function verifySchema(pool, defaultAdminAccountId) {
       WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'app_sessions'`
   );
-  const sessionColumnNames = new Set(sessionColumns.map((column) => column.COLUMN_NAME));
+  const sessionColumnNames = new Set(
+    sessionColumns.map(
+      /** ดึงชื่อคอลัมน์ session จากแถว metadata หนึ่งแถว */
+      (column) => column.COLUMN_NAME
+    )
+  );
   for (const column of ['session_id', 'expires_at', 'session_data']) {
     if (!sessionColumnNames.has(column)) {
       throw new Error(`Required column app_sessions.${column} is missing; apply the auth migration.`);
@@ -68,7 +84,12 @@ async function verifySchema(pool, defaultAdminAccountId) {
       WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'Admin_Account'`
   );
-  const adminColumnNames = new Set(adminColumns.map((column) => column.COLUMN_NAME));
+  const adminColumnNames = new Set(
+    adminColumns.map(
+      /** ดึงชื่อคอลัมน์ผู้ดูแลจากแถว metadata หนึ่งแถว */
+      (column) => column.COLUMN_NAME
+    )
+  );
   for (const column of ['Admin_Account_ID', 'Status']) {
     if (!adminColumnNames.has(column)) {
       throw new Error(`Required column Admin_Account.${column} is missing.`);

@@ -1,3 +1,7 @@
+/**
+ * อ่าน environment variable ที่จำเป็นและตัดช่องว่างรอบค่า
+ * รับ env และชื่อ name; คืน string ที่ผ่านการตรวจหรือโยน Error เมื่อไม่มีค่า
+ */
 function requiredString(env, name) {
   const value = env[name];
   if (typeof value !== 'string' || value.trim() === '') {
@@ -6,6 +10,10 @@ function requiredString(env, name) {
   return value.trim();
 }
 
+/**
+ * แปลงค่าเป็นจำนวนเต็มบวกที่ปลอดภัย
+ * รับ value และชื่อ name; คืน integer หรือโยน Error เมื่อค่าไม่ใช่จำนวนเต็มบวก
+ */
 function positiveInteger(value, name) {
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed) || parsed <= 0) {
@@ -14,6 +22,10 @@ function positiveInteger(value, name) {
   return parsed;
 }
 
+/**
+ * ตรวจและแปลงหมายเลขพอร์ตให้อยู่ในช่วง TCP ที่ถูกต้อง
+ * รับ value และชื่อ name; คืนพอร์ตจำนวนเต็ม 1–65535 หรือโยน Error
+ */
 function portNumber(value, name) {
   const parsed = positiveInteger(value, name);
   if (parsed > 65535) {
@@ -22,6 +34,11 @@ function portNumber(value, name) {
   return parsed;
 }
 
+/**
+ * โหลดและตรวจการตั้งค่าแอปจาก environment variables
+ * รับ env; คืน object ของ environment, database, session และ auth หลังตรวจค่า/ช่วง
+ * ไม่มีการเปลี่ยน environment และโยน Error เมื่อค่าตั้งต้นไม่ถูกต้องหรือขาดหาย
+ */
 function loadConfig(env) {
   const environment = env.NODE_ENV || 'development';
   const sessionSecret = requiredString(env, 'SESSION_SECRET');

@@ -119,6 +119,7 @@ body:where(.category-bracelet, .category-necklace, .category-earrings) .product-
 .cart-drawer-item-details { min-width: 0; }
 .cart-drawer-item-details h3 { margin: 0 0 7px; color: #2C221E; font-size: 16px; font-weight: 500; line-height: 1.4; }
 .cart-drawer-item-details p { margin: 0 0 12px; color: #8d8178; font-size: 12px; line-height: 1.4; }
+.cart-drawer-item-details .cart-drawer-item-size { margin-top: -8px; }
 .cart-drawer-quantity { width: fit-content; min-height: 34px; display: flex; align-items: center; border: 1px solid #ded5ce; }
 .cart-drawer-quantity button { width: 34px; height: 32px; border: 0; background: #fff; color: #2C221E; font-size: 18px; cursor: pointer; }
 .cart-drawer-quantity span { min-width: 30px; text-align: center; color: #2C221E; font-size: 13px; }
@@ -3758,6 +3759,7 @@ button { background: none; border: 0; cursor: pointer; color: inherit; font: inh
             color: #6B5E55;
             margin-bottom: 8px;
         }
+        .checkout-cart-item-size { margin-bottom: 4px; color: #6B5E55; font-size: 12px; }
         .checkout-cart-item-quantity { display: flex; align-items: center; gap: 8px; }
         .checkout-cart-item-summary { text-align: right; }
         .checkout-cart-item-total {
@@ -4052,6 +4054,50 @@ button { background: none; border: 0; cursor: pointer; color: inherit; font: inh
             margin: -10px 0 16px;
             color: var(--text-muted);
             font-size: 12px;
+        }
+
+        .size-selector-block {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: -8px 0 18px;
+        }
+
+        .size-selector-label {
+            color: var(--text-muted);
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .size-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .size-option {
+            min-width: 42px;
+            min-height: 36px;
+            padding: 6px 10px;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .size-option[aria-pressed="true"] {
+            color: var(--brown);
+            border-color: var(--brown);
+        }
+
+        .size-option:focus-visible {
+            outline: 2px solid var(--brown);
+            outline-offset: 2px;
+        }
+
+        .size-selector-block[hidden] {
+            display: none;
         }
 
         /* Center Image */

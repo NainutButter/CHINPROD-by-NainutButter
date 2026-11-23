@@ -2,9 +2,18 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { MySQLSessionStore } = require('../src/db/mysql-session-store');
 
-test('MySQL session store writes, reads, touches, and destroys session data', async () => {
+test('MySQL session store writes, reads, touches, and destroys session data',
+  /**
+   * ใช้ pool จำลองตรวจวงจร set/get/touch/destroy และเงื่อนไขเวลาอ่าน session
+   * ไม่มีพารามิเตอร์; เรียก store ผ่าน Promise wrapper และยืนยันข้อมูลใน Map
+   */
+  async () => {
   const rows = new Map();
   const pool = {
+    /**
+     * จำลองคำสั่ง SQL ของ MySQLSessionStore และเก็บ session ใน Map
+     * รับ SQL กับ values; คืนผลตาม operation เพื่อทดสอบ callback API ของ store
+     */
     async execute(sql, values) {
       if (sql.includes('INSERT INTO app_sessions')) {
         rows.set(values[0], { expires_at: values[1], session_data: values[2] });
@@ -33,9 +42,23 @@ test('MySQL session store writes, reads, touches, and destroys session data', as
     memberId: 4,
     cookie: { expires: new Date(Date.now() + 60_000).toISOString() }
   };
-  const callStore = (method, ...args) => new Promise((resolve, reject) => {
-    store[method](...args, (error, value) => error ? reject(error) : resolve(value));
-  });
+  /**
+   * เรียกเมธอด callback-based ของ store ด้วยรูปแบบที่ await ได้
+   * รับชื่อ method และ args ที่ส่งต่อให้ store; คืน Promise ของ value หรือ reject ด้วย error
+   */
+  const callStore = (method, ...args) => new Promise(
+    /**
+     * เรียก method ของ store และแปลง callback เป็น Promise ให้ test ใช้ await ได้
+     * รับ resolve/reject; ส่งค่ากลับหรือข้อผิดพลาดจาก callback ตามผลที่ store รายงาน
+     */
+    (resolve, reject) => {
+      store[method](
+        ...args,
+        /** resolve ด้วย value เมื่อไม่มี error และ reject เมื่อ store ส่ง error */
+        (error, value) => error ? reject(error) : resolve(value)
+      );
+    }
+  );
 
   await callStore('set', 'session-1', sessionData);
   assert.deepEqual(await callStore('get', 'session-1'), sessionData);

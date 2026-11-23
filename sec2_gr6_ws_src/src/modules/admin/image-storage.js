@@ -8,6 +8,11 @@ const IMAGE_DIRECTORY = path.join(PUBLIC_DIRECTORY, 'uploads', 'products');
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const PLACEHOLDER_IMAGE = '/assets/product-placeholder.svg';
 
+/**
+ * ตรวจและจัดเก็บรูปสินค้าที่ส่งมาเป็น data URL หรือคืน path ที่ผ่านการตรวจ
+ * รับค่า image และชื่อ field สำหรับข้อความ validation; คืน path สาธารณะหรือ undefined หากไม่มีรูป
+ * ตรวจ MIME/signature และขนาดไฟล์ พร้อมสร้างโฟลเดอร์และเขียนไฟล์รูปเมื่อเป็น data URL
+ */
 async function storeProductImage(value, fieldName) {
   if (value === undefined || value === null || value === '') return undefined;
   if (typeof value !== 'string') {
@@ -47,6 +52,10 @@ async function storeProductImage(value, fieldName) {
   return `/uploads/products/${filename}`;
 }
 
+/**
+ * ลบไฟล์รูปที่อยู่ภายใต้โฟลเดอร์อัปโหลดสินค้าของแอป
+ * รับ path รูป; คืน Promise จากการลบ และไม่ทำอะไรหาก path ไม่ใช่ตำแหน่งที่แอปรองรับ
+ */
 async function removeStoredImage(imagePath) {
   if (typeof imagePath !== 'string' || !imagePath.startsWith('/uploads/products/')) return;
   const filename = path.basename(imagePath);

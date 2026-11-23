@@ -3,6 +3,10 @@ const { AppError } = require('../../errors/app-error');
 const { mapProduct, parseBoundedInteger } = require('../catalog/catalog.service');
 const { PLACEHOLDER_IMAGE, removeStoredImage, storeProductImage } = require('./image-storage');
 
+/**
+ * ตรวจและตัดช่องว่างข้อความจากข้อมูลคำขอผู้ดูแล
+ * รับ value, ชื่อ field, ความยาวสูงสุด และ optional; คืนข้อความที่ผ่านการตรวจหรือโยน AppError
+ */
 function text(value, field, max, optional = false) {
   if (typeof value !== 'string') {
     if (optional && (value === undefined || value === null)) return '';
@@ -14,6 +18,10 @@ function text(value, field, max, optional = false) {
   return result;
 }
 
+/**
+ * แปลงค่าตัวเลขและตรวจขอบเขตแบบไม่ติดลบ
+ * รับ value, field, ค่าสูงสุด และ allowEmpty; คืน number หรือ null เมื่ออนุญาตค่าว่าง
+ */
 function numeric(value, field, max, allowEmpty = false) {
   if ((value === '' || value === null || value === undefined) && allowEmpty) return null;
   const number = Number(value);
@@ -23,12 +31,17 @@ function numeric(value, field, max, allowEmpty = false) {
   return number;
 }
 
+/**
+ * แปลงสถานะที่รับจากฟอร์มเป็นรหัสสถานะในฐานข้อมูล
+ * รับ Active/Inactive หรือรหัส 1/2 และคืน 1 หรือ 2; ค่าอื่นจะโยน AppError
+ */
 function statusValue(value) {
   if (value === 'Active' || value === 1 || value === '1') return 1;
   if (value === 'Inactive' || value === 2 || value === '2') return 2;
   throw new AppError(400, 'VALIDATION_ERROR', 'Status must be Active or Inactive.');
 }
 
+/** แปลงแถวผู้ดูแลจากฐานข้อมูลเป็นรูปแบบที่ API ใช้ โดยคืน object ที่ไม่เปิดเผยรหัสผ่าน */
 function adminShape(row) {
   return {
     id: `A-${String(row.Admin_ID).padStart(2, '0')}`,
@@ -42,6 +55,7 @@ function adminShape(row) {
   };
 }
 
+/** แปลงแถวสมาชิกจากฐานข้อมูลเป็นข้อมูลสำหรับหน้าจัดการ พร้อมค่าเริ่มต้นของ address */
 function memberShape(row) {
   return {
     id: `M-${String(row.Member_Account_ID).padStart(2, '0')}`,
@@ -57,11 +71,19 @@ function memberShape(row) {
   };
 }
 
+/**
+ * แปลงรหัสแสดงผลหรือเลขบัญชีเป็น integer ภายในช่วงของชนิดรหัสที่กำหนด
+ * รับ value, prefix A/M และชื่อฟิลด์; คืนเลขฐานข้อมูลหรือโยน AppError เมื่อรูปแบบไม่ถูกต้อง
+ */
 function parseDisplayId(value, prefix, name) {
   const id = typeof value === 'number' ? value : Number(String(value || '').replace(new RegExp(`^${prefix}-`, 'i'), ''));
   return parseBoundedInteger(id, name, 1, prefix === 'A' ? 65535 : 16777215);
 }
 
+/**
+ * อ่านรายการสินค้าสำหรับหน้าจัดการ พร้อมข้อมูลหมวดหมู่และจำนวนรายการ
+ * รับ pool; คืน Promise ของ object ที่มี products ซึ่ง map เป็นรูปแบบ API และ total
+ */
 async function listAdminProducts(pool) {
   return pool.execute(
     `SELECT p.Product_ID, p.Product_Code, p.Product_name, p.Category_ID,
@@ -70,9 +92,16 @@ async function listAdminProducts(pool) {
        FROM Product p
        JOIN Category c ON c.Category_ID = p.Category_ID
       ORDER BY p.Product_ID DESC`
-  ).then(([rows]) => ({ products: rows.map(mapProduct), total: rows.length }));
+  ).then(
+    /** แปลงผล SELECT เป็นรายการสินค้าและจำนวนที่พบ */
+    ([rows]) => ({ products: rows.map(mapProduct), total: rows.length })
+  );
 }
 
+/**
+ * ค้นหารหัสหมวดหมู่จากชื่อที่ผู้ใช้ส่งมา
+ * รับ pool และชื่อหมวดหมู่; คืน Category_ID หรือโยน AppError หากไม่มีหมวดหมู่ที่ตรงกัน
+ */
 async function getCategoryId(pool, value) {
   const category = text(value, 'Category', 50);
   const [rows] = await pool.execute(
@@ -83,6 +112,11 @@ async function getCategoryId(pool, value) {
   return rows[0].Category_ID;
 }
 
+/**
+ * ตรวจและจัดรูปข้อมูลสินค้าก่อนเขียนฐานข้อมูล
+ * รับ pool และ input จากคำขอ; คืน Promise ของค่าที่ผ่าน validation รวม category และรูปภาพ
+ * อาจเขียนไฟล์รูปภาพผ่าน storeProductImage และโยน AppError เมื่อข้อมูลไม่ถูกต้อง
+ */
 async function validateProduct(pool, input) {
   const name = text(input.name, 'Product name', 100);
   const code = text(input.code, 'Product code', 20).toUpperCase();
@@ -110,6 +144,11 @@ async function validateProduct(pool, input) {
   return { name, code, material, dimensions, description, price, weight, sizeValue: mappedSize, categoryId, image, additionalImage };
 }
 
+/**
+ * เพิ่มสินค้าใหม่พร้อมบันทึก log ภายใน transaction
+ * รับ pool, ผู้ดูแลผู้กระทำ และข้อมูลสินค้า; คืนรหัสสินค้าที่เพิ่ม
+ * เขียนข้อมูล/รูปภาพและ log ลงฐานข้อมูล พร้อม rollback เมื่อเกิดข้อผิดพลาด
+ */
 async function createProduct(pool, admin, input) {
   const product = await validateProduct(pool, input);
   try {
@@ -144,6 +183,11 @@ async function createProduct(pool, admin, input) {
   }
 }
 
+/**
+ * ปรับปรุงสินค้าที่มีอยู่และเก็บกวาดไฟล์รูปเดิมเมื่อมีรูปใหม่
+ * รับ pool, ผู้ดูแล, productId และ input; Promise สำเร็จโดยไม่มีค่ากลับเมื่ออัปเดตแล้ว
+ * ใช้ transaction, บันทึก log และอาจลบไฟล์รูปเก่าหลัง commit
+ */
 async function updateProduct(pool, admin, productId, input) {
   const id = parseBoundedInteger(productId, 'productId', 1, 16777215);
   const current = await pool.execute(
@@ -179,14 +223,20 @@ async function updateProduct(pool, admin, productId, input) {
       await writeAdminLog(connection, admin.accountId, 2);
       await connection.commit();
       if (result.affectedRows && current[0][0].Product_Image !== product.image) {
-        removeStoredImage(current[0][0].Product_Image).catch((error) => {
+        removeStoredImage(current[0][0].Product_Image).catch(
+          /** บันทึกข้อผิดพลาดเมื่อลบรูปเดิมไม่ได้ โดยไม่ย้อน transaction ที่ commit ไปแล้ว */
+          (error) => {
           console.error('Unable to remove previous product image:', error);
-        });
+          }
+        );
       }
       if (result.affectedRows && current[0][0].Additional_Image !== product.additionalImage) {
-        removeStoredImage(current[0][0].Additional_Image).catch((error) => {
+        removeStoredImage(current[0][0].Additional_Image).catch(
+          /** รายงานความผิดพลาดจากการลบรูปเพิ่มเติมเดิมซึ่งเกิดหลังบันทึกข้อมูลสำเร็จ */
+          (error) => {
           console.error('Unable to remove previous additional product image:', error);
-        });
+          }
+        );
       }
     } catch (error) {
       await connection.rollback();
@@ -202,6 +252,11 @@ async function updateProduct(pool, admin, productId, input) {
   }
 }
 
+/**
+ * ลบสินค้าที่ไม่มีประวัติคำสั่งซื้อ พร้อมบันทึก log การจัดการ
+ * รับ pool, ผู้ดูแล และ productId; ไม่มีค่ากลับเมื่อสำเร็จ หรือโยน AppError เมื่ออ้างอิงไม่ถูกต้อง
+ * ตรวจ Order_Detail ก่อนลบและทำคำสั่ง DELETE กับ log ในฐานข้อมูล
+ */
 async function deleteProduct(pool, admin, productId) {
   const id = parseBoundedInteger(productId, 'productId', 1, 16777215);
   const [references] = await pool.execute(
@@ -216,6 +271,11 @@ async function deleteProduct(pool, admin, productId) {
   await writeAdminLog(pool, admin.accountId, 3);
 }
 
+/**
+ * ค้นหารายชื่อสมาชิกโดยกรองข้อความและสถานะตาม query
+ * รับ pool และ query ซึ่งอาจมี search/status; คืนอาร์เรย์สมาชิกในรูปแบบหน้าจัดการ
+ * สร้างเงื่อนไขแบบ prepared values และอ่านข้อมูลจากฐานข้อมูล
+ */
 async function listMembers(pool, query = {}) {
   const filters = [];
   const values = [];
@@ -237,9 +297,17 @@ async function listMembers(pool, query = {}) {
       ORDER BY m.Member_Account_ID DESC`,
     values
   );
-  return rows.map(memberShape);
+  return rows.map(
+    /** แปลงแถวสมาชิกแต่ละแถวเป็นโครงสร้าง API ของหน้าจัดการ */
+    memberShape
+  );
 }
 
+/**
+ * ปรับปรุงโปรไฟล์ สถานะ และที่อยู่จัดส่งของสมาชิก
+ * รับ pool, ผู้ดูแล, id แบบแสดงผล และข้อมูลใหม่; Promise ไม่มีค่ากลับเมื่อบันทึกสำเร็จ
+ * ตรวจข้อมูล แล้วอัปเดตสองตารางและเขียน log ภายใน transaction
+ */
 async function updateMember(pool, admin, displayId, input) {
   const id = parseDisplayId(displayId, 'M', 'memberId');
   const firstName = text(input.firstName, 'First name', 50);
@@ -300,6 +368,7 @@ async function updateMember(pool, admin, displayId, input) {
   }
 }
 
+/** ปิดใช้งานบัญชีสมาชิกและบันทึก log; รับ pool, ผู้ดูแล และ id แบบแสดงผล */
 async function deactivateMember(pool, admin, displayId) {
   const id = parseDisplayId(displayId, 'M', 'memberId');
   const [result] = await pool.execute(
@@ -310,6 +379,10 @@ async function deactivateMember(pool, admin, displayId) {
   await writeAdminLog(pool, admin.accountId, 3);
 }
 
+/**
+ * ค้นหารายชื่อผู้ดูแลโดยกรองชื่อ/อีเมลและสถานะ
+ * รับ pool และ query; คืนอาร์เรย์ข้อมูลผู้ดูแลที่ map เป็นรูปแบบ API
+ */
 async function listAdmins(pool, query = {}) {
   const filters = [];
   const values = [];
@@ -331,9 +404,17 @@ async function listAdmins(pool, query = {}) {
       ORDER BY a.Admin_ID DESC`,
     values
   );
-  return rows.map(adminShape);
+  return rows.map(
+    /** แปลงแถวผู้ดูแลแต่ละแถวเป็นข้อมูลสำหรับหน้าจัดการ */
+    adminShape
+  );
 }
 
+/**
+ * สร้างบัญชีและโปรไฟล์ผู้ดูแลใหม่พร้อม hash รหัสผ่านและบันทึก log
+ * รับ pool, actor ผู้สร้าง และ input; คืนรหัสผู้ดูแลแบบ A-xx
+ * เขียนสองตารางภายใน transaction และแปลง duplicate key เป็น AppError
+ */
 async function createAdmin(pool, actor, input) {
   const username = text(input.username, 'Username', 50);
   const password = text(input.password, 'Password', 128);
@@ -376,6 +457,11 @@ async function createAdmin(pool, actor, input) {
   }
 }
 
+/**
+ * ปรับปรุงข้อมูลโปรไฟล์ ชื่อบัญชี และสถานะผู้ดูแล
+ * รับ pool, actor, id แบบแสดงผล และ input; Promise ไม่มีค่ากลับเมื่อ commit สำเร็จ
+ * ล็อกแถวและเขียนข้อมูลพร้อม log ใน transaction โดยห้าม actor ปิดบัญชีตนเอง
+ */
 async function updateAdmin(pool, actor, displayId, input) {
   const id = parseDisplayId(displayId, 'A', 'adminId');
   const firstName = text(input.firstName, 'First name', 50);
@@ -422,6 +508,11 @@ async function updateAdmin(pool, actor, displayId, input) {
   }
 }
 
+/**
+ * ปิดใช้งานบัญชีผู้ดูแลอื่นและบันทึก log
+ * รับ pool, actor และ id แบบแสดงผล; Promise ไม่มีค่ากลับเมื่อสำเร็จ
+ * ล็อกแถวและ commit สถานะใหม่ใน transaction พร้อมป้องกันการปิดบัญชีตนเอง
+ */
 async function deactivateAdmin(pool, actor, displayId) {
   const id = parseDisplayId(displayId, 'A', 'adminId');
   const connection = await pool.getConnection();
@@ -449,6 +540,11 @@ async function deactivateAdmin(pool, actor, displayId) {
   }
 }
 
+/**
+ * เพิ่มรายการการกระทำของผู้ดูแลลงตาราง Admin_Log
+ * รับ connection หรือ pool, accountId ของผู้กระทำ และรหัส action; คืน Promise จากคำสั่ง INSERT
+ * มีผลข้างเคียงคือเขียน log ในฐานข้อมูล
+ */
 async function writeAdminLog(connectionOrPool, accountId, action) {
   await connectionOrPool.execute(
     'INSERT INTO Admin_Log (Action, Admin_Account_ID) VALUES (?, ?)',

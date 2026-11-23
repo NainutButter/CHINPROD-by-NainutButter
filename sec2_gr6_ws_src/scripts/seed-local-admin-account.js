@@ -8,6 +8,11 @@ const { execFileSync } = require('child_process');
 const { loadConfig } = require('../src/config');
 const { createPool } = require('../src/db/pool');
 
+/**
+ * สร้างบัญชีผู้ดูแล local พร้อมสร้างไฟล์ credential แบบจำกัดสิทธิ์
+ * ไม่รับพารามิเตอร์; คืน Promise เมื่อสร้างบัญชีและไฟล์สำเร็จ หรือเมื่อพบไฟล์เดิม
+ * เขียนฐานข้อมูลและ credential บนดิสก์; rollback และลบไฟล์ที่เพิ่งสร้างหากเกิดข้อผิดพลาด
+ */
 async function seedLocalAdminAccount() {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('This script only creates a local development administrator.');
@@ -71,10 +76,16 @@ async function seedLocalAdminAccount() {
 
 if (require.main === module) {
   seedLocalAdminAccount()
-    .catch((error) => {
+    .catch(
+      /**
+       * รายงานความล้มเหลวจากการ seed administrator ในเครื่อง
+       * รับ error จาก Promise; พิมพ์ข้อความและตั้ง exitCode เพื่อให้ผู้เรียกทราบว่าล้มเหลว
+       */
+      (error) => {
       console.error('Local administrator seeding failed:', error.message);
       process.exitCode = 1;
-    });
+      }
+    );
 }
 
 module.exports = { seedLocalAdminAccount };

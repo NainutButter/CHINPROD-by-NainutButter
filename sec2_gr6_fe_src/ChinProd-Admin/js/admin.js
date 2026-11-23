@@ -314,24 +314,46 @@ let pendingConfirmCallback = null;
 // ============================================================================
 
 // แปลงตัวเลขราคาให้เป็นรูปแบบสกุลเงินบาท (เช่น ฿8,079.00)
+/**
+ * แปลงค่าราคาเป็นข้อความเงินบาทพร้อมตัวคั่นหลักพันและทศนิยมสองตำแหน่ง
+ * @param {number|string} num ค่าราคาที่จะแสดง
+ * @returns {string} ราคาในรูปแบบข้อความ เช่น ฿8,079.00
+ * ไม่มีผลข้างเคียงและใช้ 0 เมื่อแปลงค่าเป็นตัวเลขไม่ได้
+ */
 function formatTHB(num) {
   const n = Number(num) || 0;
   return '฿' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 // แสดงแถบข้อความแจ้งเตือน (Toast Notification) ที่มุมขวาล่างของหน้าจอเป็นเวลา 2.8 วินาที
+/**
+ * แสดงข้อความ toast ชั่วคราวและแทน timer ก่อนหน้าหากมีการแจ้งซ้ำ
+ * @param {string} message ข้อความที่ต้องการแจ้ง
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยนข้อความ/คลาสของ DOM และตั้ง timer สำหรับซ่อน toast
+ */
 function showToast(message) {
   const toast = document.getElementById('toast-notification');
   if (!toast) return;
   toast.textContent = message;
   toast.classList.add('show');
   if (window._toastTimer) clearTimeout(window._toastTimer);
+  /** ซ่อนแถบแจ้งเตือนหลังครบเวลาแสดงผล โดย timer นี้แทน timer เดิมเสมอ */
   window._toastTimer = setTimeout(function () {
     toast.classList.remove('show');
   }, 2800);
 }
 
 // สร้าง HTML ปุ่มไอคอนแก้ไข (Edit) และลบ (Delete) ในคอลัมน์ ACTIONS ของทุกตารางเพื่อลดโค้ดซ้ำซ้อน
+/**
+ * สร้าง HTML สำหรับปุ่มแก้ไขและลบของแถวตาราง
+ * @param {string} editTitle ชื่อช่วยการเข้าถึง/คำใบ้ของปุ่มแก้ไข
+ * @param {string} editOnClick โค้ด handler ที่จะใส่ใน onclick
+ * @param {string} deleteTitle ชื่อช่วยการเข้าถึง/คำใบ้ของปุ่มลบ
+ * @param {string} deleteOnClick โค้ด handler ที่จะใส่ใน onclick
+ * @returns {string} markup ของกลุ่มปุ่มจัดการ
+ * ไม่มีผลข้างเคียง; ค่าพารามิเตอร์ถูกนำไปประกอบ HTML ตามรูปแบบที่ผู้เรียกกำหนด
+ */
 function createActionButtonsHTML(editTitle, editOnClick, deleteTitle, deleteOnClick) {
   return (
     '<div class="action-btn-group">' +
@@ -346,22 +368,40 @@ function createActionButtonsHTML(editTitle, editOnClick, deleteTitle, deleteOnCl
 }
 
 // แปลงข้อมูลวัสดุ (Array หรือ String คั่นด้วยลูกน้ำ) ให้เป็นข้อความเดียวกัน
+/**
+ * ทำให้วัสดุแบบอาร์เรย์หรือข้อความคั่นด้วยจุลภาคอยู่ในรูปแบบข้อความเดียว
+ * @param {Array<string>|string} material ข้อมูลวัสดุจากสินค้า
+ * @returns {string} รายการวัสดุที่ตัดช่องว่างและคั่นด้วยจุลภาค
+ */
 function getProductMaterialText(material) {
   return (Array.isArray(material) ? material : String(material || '').split(','))
+    /** รับชื่อวัสดุแต่ละค่าและคืนข้อความที่ตัดช่องว่างรอบข้างแล้ว */
     .map(function (value) { return value.trim(); })
     .filter(Boolean)
     .join(', ');
 }
 
 // ดึงรายการวัสดุทั้งหมดที่ถูกติ๊กเลือก (Checked) จากกล่อง Material Multi-Select ตาม ID ที่ระบุ
+/**
+ * อ่านค่าของ checkbox วัสดุที่เลือกใน control ซึ่งระบุด้วย id
+ * @param {string} materialId id ของ multi-select วัสดุ
+ * @returns {Array<string>} ค่าวัสดุที่เลือก หรืออาร์เรย์ว่างเมื่อไม่พบ control
+ */
 function getSelectedMaterials(materialId) {
   const control = document.getElementById(materialId);
   if (!control) return [];
   return Array.from(control.querySelectorAll('input[type="checkbox"]:checked'))
+    /** คืนค่า value จาก checkbox ที่ถูกเลือกแต่ละตัวตามลำดับใน DOM */
     .map(function (input) { return input.value; });
 }
 
 // อัปเดตข้อความสรุปบนหัวกล่อง Material Multi-Select ตามรายการที่ผู้ใช้ติ๊กเลือก
+/**
+ * อัปเดตข้อความสรุปและสถานะ placeholder ของ multi-select วัสดุ
+ * @param {string} materialId id ของ control ที่ต้องการอัปเดต
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยนข้อความ summary และคลาส placeholder ใน DOM
+ */
 function updateMaterialSelection(materialId) {
   const control = document.getElementById(materialId);
   if (!control) return;
@@ -373,12 +413,21 @@ function updateMaterialSelection(materialId) {
 }
 
 // ตั้งค่าสถานะการติ๊กเลือก Checkbox วัสดุตามข้อมูลของสินค้า (ใช้ตอนเปิดฟอร์ม Add/Edit Product)
+/**
+ * ตั้ง checkbox ให้ตรงกับวัสดุของสินค้าและซิงก์ข้อความสรุป
+ * @param {string} materialId id ของ control วัสดุ
+ * @param {Array<string>|string} material วัสดุที่ต้องเลือก
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยนค่า checked ของ checkbox และข้อความ summary
+ */
 function setSelectedMaterials(materialId, material) {
   const control = document.getElementById(materialId);
   if (!control) return;
   const selectedValues = (Array.isArray(material) ? material : String(material || '').split(','))
+    /** ตัดช่องว่างรอบค่าที่เลือกก่อนนำไปเทียบกับ checkbox */
     .map(function (value) { return value.trim(); })
     .filter(Boolean);
+  /** ตั้ง checked ของ checkbox ทุกตัวตามว่าค่านั้นอยู่ในรายการสินค้าหรือไม่ */
   control.querySelectorAll('input[type="checkbox"]').forEach(function (input) {
     input.checked = selectedValues.includes(input.value);
   });
@@ -386,6 +435,11 @@ function setSelectedMaterials(materialId, material) {
 }
 
 // จัดรูปแบบเบอร์โทรศัพท์ให้มีขีดคั่นอัตโนมัติ (0XX-XXX-XXXX) ขณะพิมพ์
+/**
+ * จัดตัวเลขเบอร์โทรให้เป็นรูปแบบ 3-3-4 โดยตัดอักขระที่ไม่ใช่ตัวเลขและจำกัดสิบหลัก
+ * @param {string} value ค่าที่ผู้ใช้ป้อน
+ * @returns {string} เบอร์โทรที่จัดรูปแบบแล้ว
+ */
 function formatPhoneNumber(value) {
   const digits = value.replace(/\D/g, '').slice(0, 10);
   if (digits.length <= 3) return digits;
@@ -394,9 +448,16 @@ function formatPhoneNumber(value) {
 }
 
 // ผูก Event Listener กับช่องกรอกเบอร์โทรศัพท์ (input[type="tel"]) ทุกช่องเพื่อจัดรูปแบบอัตโนมัติ
+/**
+ * จัดรูปแบบค่าเริ่มต้นและติดตั้งตัวจัดรูปแบบเบอร์โทรแบบขณะพิมพ์ให้ช่อง tel ทั้งหมด
+ * @returns {void}
+ * มีผลข้างเคียงแก้ค่า input และตำแหน่ง caret ใน DOM
+ */
 function initializePhoneInputs() {
+  /** กำหนดตัวจัดรูปแบบให้แต่ละช่องโทรศัพท์ในหน้า */
   document.querySelectorAll('input[type="tel"]').forEach(function (input) {
     input.value = formatPhoneNumber(input.value);
+    /** จัดรูปแบบค่าที่เปลี่ยนและคำนวณตำแหน่ง caret ใหม่โดยรักษาตำแหน่งตามจำนวนหลัก */
     input.addEventListener('input', function () {
       const cursor = input.selectionStart;
       const digitsBeforeCursor = input.value.slice(0, cursor).replace(/\D/g, '').length;
@@ -418,6 +479,11 @@ function initializePhoneInputs() {
 }
 
 // จัดรูปแบบรหัสสินค้า (Product Code) ให้เป็นตัวพิมพ์ใหญ่ (A-Z, 0-9) และเติมขีดคั่นอัตโนมัติ (รูปแบบ XX-X-XX-XX และ XXX-X-XX-XX)
+/**
+ * แปลงรหัสสินค้าเป็นตัวพิมพ์ใหญ่ จำกัดอักขระ/ความยาว และแทรกขีดตามรูปแบบรหัส
+ * @param {string} rawValue รหัสที่ผู้ใช้กำลังป้อน
+ * @returns {string} รหัสที่จัดรูปแบบแล้ว
+ */
 function formatProductCode(rawValue) {
   const upper = String(rawValue || '').toUpperCase();
 
@@ -443,11 +509,18 @@ function formatProductCode(rawValue) {
 }
 
 // ผูก Event Listener กับช่องกรอกรหัสสินค้า (Search, Add, Edit) เพื่อแปลงตัวพิมพ์ใหญ่และใส่ขีดอัตโนมัติ
+/**
+ * ติดตั้งตัวจัดรูปแบบรหัสสินค้าและรักษาตำแหน่ง caret ในช่องรหัสทุกจุดที่เกี่ยวข้อง
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยนค่า input และตำแหน่ง caret เมื่อผู้ใช้พิมพ์
+ */
 function initializeProductCodeInputs() {
+  /** ผูก handler กับช่องค้นหา เพิ่ม และแก้ไขรหัสสินค้า */
   ['search-prod-code', 'add-prod-code', 'edit-prod-code'].forEach(function (id) {
     const input = document.getElementById(id);
     if (!input) return;
 
+    /** จัดรหัสที่พิมพ์ใหม่และย้าย caret ตามจำนวนตัวอักษร/ตัวเลขก่อนตำแหน่งเดิม */
     input.addEventListener('input', function () {
       const cursor = input.selectionStart;
       const charsBeforeCursor = input.value.slice(0, cursor).replace(/[^A-Za-z0-9]/g, '').length;
@@ -467,7 +540,13 @@ function initializeProductCodeInputs() {
 }
 
 // สร้าง <option> ให้กับทุกแท็ก <select data-option-group="..."> โดยดึงข้อมูลจาก SHARED_SELECT_OPTIONS
+/**
+ * เติมตัวเลือกส่วนกลางลงใน select ที่ระบุ data-option-group
+ * @returns {void}
+ * มีผลข้างเคียงแทนที่ option ใน select และตั้งค่าเริ่มต้นเป็นค่าว่าง
+ */
 function initializeSharedFormOptions() {
+  /** เติม options ให้ select แต่ละตัวตามกลุ่มที่ระบุใน dataset */
   document.querySelectorAll('select[data-option-group]').forEach(function (select) {
     const options = SHARED_SELECT_OPTIONS[select.dataset.optionGroup];
     if (!options) return;
@@ -481,6 +560,7 @@ function initializeSharedFormOptions() {
       fragment.appendChild(placeholder);
     }
 
+    /** สร้าง option จากค่ากลางแต่ละรายการและเพิ่มลง fragment ก่อนแทนที่ชุดเดิม */
     options.forEach(function (option) {
       const item = document.createElement('option');
       item.value = option.value;
@@ -493,18 +573,26 @@ function initializeSharedFormOptions() {
 }
 
 // สร้างรายการ Checkbox วัสดุจาก MATERIAL_OPTIONS ลงในทุกกล่อง .material-options
+/**
+ * สร้าง checkbox วัสดุในกล่อง multi-select และผูกการอัปเดตสรุปเมื่อเลือก
+ * @returns {void}
+ * มีผลข้างเคียงแทนที่เนื้อหา container และติดตั้ง event listener ให้ checkbox
+ */
 function initializeMaterialOptions() {
+  /** สร้างชุด checkbox ในแต่ละ container ที่ใช้ตัวเลือกวัสดุ */
   document.querySelectorAll('.material-options').forEach(function (container) {
     const control = container.closest('.material-multi-select');
     if (!control) return;
 
     const fragment = document.createDocumentFragment();
+    /** สร้าง label และ checkbox สำหรับวัสดุแต่ละชนิดที่รองรับ */
     MATERIAL_OPTIONS.forEach(function (material) {
       const label = document.createElement('label');
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.value = material;
       if (control.id === 'search-prod-material') checkbox.name = 'materials';
+      /** ซิงก์ข้อความ summary กับค่าที่เลือกหลังสถานะ checkbox เปลี่ยน */
       checkbox.addEventListener('change', function () {
         updateMaterialSelection(control.id);
       });
@@ -516,7 +604,13 @@ function initializeMaterialOptions() {
 }
 
 // แปลงแท็ก <select> ให้เป็น Custom Dropdown และรองรับการสั่งงานด้วยคีย์บอร์ด
+/**
+ * แปลง select แต่ละตัวเป็น custom listbox พร้อมรองรับเมาส์ คีย์บอร์ด และ validation
+ * @returns {void}
+ * มีผลข้างเคียงปรับโครงสร้าง DOM, aria attributes และติดตั้ง event listeners
+ */
 function initializeCustomSelects() {
+  /** สร้าง wrapper และ listbox สำหรับ select ที่ยังไม่ถูกแปลง */
   document.querySelectorAll('select').forEach(function (select) {
     if (select.dataset.customized) return;
 
@@ -554,6 +648,7 @@ function initializeCustomSelects() {
     listbox.setAttribute('aria-label', trigger.getAttribute('aria-label'));
     listbox.hidden = true;
 
+    /** สร้างตัวเลือกใน listbox ให้ตรงกับ option เดิม รวมค่า disabled/selected */
     Array.from(select.options).forEach(function (option, index) {
       const item = document.createElement('div');
       item.className = 'custom-select-option';
@@ -569,22 +664,39 @@ function initializeCustomSelects() {
 
     wrapper.append(trigger, listbox);
 
+    /**
+     * ซิงก์ข้อความบนปุ่มและ aria-selected ของรายการให้ตรงกับค่า select จริง
+     * @returns {void}
+     * มีผลข้างเคียงแก้ข้อความและ attributes ของ custom dropdown
+     */
     function syncValue() {
       const selected = select.options[select.selectedIndex];
       value.textContent = selected ? selected.textContent.trim() : '';
       trigger.classList.toggle('is-placeholder', !selected || selected.value === '');
+      /** อัปเดตสถานะเลือกของรายการ listbox ทุกตัว */
       Array.from(listbox.children).forEach(function (item) {
         item.setAttribute('aria-selected', item.dataset.value === select.value ? 'true' : 'false');
       });
       if (select.value !== '') trigger.removeAttribute('aria-invalid');
     }
 
+    /**
+     * คืนรายการตัวเลือกที่ไม่ได้ถูกปิดใช้งาน
+     * @returns {Array<HTMLElement>} รายการ option ที่เลือกได้
+     */
     function enabledOptions() {
+      /** กรอง option ที่ aria-disabled ไม่ได้ตั้งเป็น true */
       return Array.from(listbox.children).filter(function (item) {
         return item.getAttribute('aria-disabled') !== 'true';
       });
     }
 
+    /**
+     * ซ่อน listbox และปิดสถานะเปิด โดยเลือกได้ว่าจะคืนโฟกัสให้ปุ่มหรือไม่
+     * @param {boolean} returnFocus ระบุว่าต้องย้ายโฟกัสกลับไปยัง trigger หรือไม่
+     * @returns {void}
+     * มีผลข้างเคียงซ่อนรายการ เปลี่ยน aria-expanded/คลาส และอาจย้ายโฟกัส
+     */
     function closeListbox(returnFocus) {
       listbox.hidden = true;
       trigger.setAttribute('aria-expanded', 'false');
@@ -592,15 +704,27 @@ function initializeCustomSelects() {
       if (returnFocus) trigger.focus();
     }
 
+    /**
+     * แสดง listbox และโฟกัสตัวเลือกที่เลือกอยู่หรือรายการแรกที่ใช้งานได้
+     * @returns {void}
+     * มีผลข้างเคียงแสดง DOM เปลี่ยน aria-expanded/คลาส และย้ายโฟกัส
+     */
     function openListbox() {
       listbox.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
       wrapper.classList.add('is-open');
       const options = enabledOptions();
+      /** หา option ที่ตรงกับค่า select ปัจจุบัน เพื่อใช้เป็นจุดเริ่มโฟกัส */
       const selected = options.find(function (item) { return item.dataset.value === select.value; });
       (selected || options[0])?.focus();
     }
 
+    /**
+     * เลือก option ที่ผู้ใช้กด แจ้ง input/change แล้วปิด listbox
+     * @param {HTMLElement} item option เป้าหมายใน listbox
+     * @returns {void}
+     * มีผลข้างเคียงเปลี่ยนค่า select ส่ง DOM events ซิงก์ข้อความ และคืนโฟกัส
+     */
     function selectOption(item) {
       if (!item || item.getAttribute('aria-disabled') === 'true') return;
       select.value = item.dataset.value;
@@ -610,11 +734,13 @@ function initializeCustomSelects() {
       closeListbox(true);
     }
 
+    /** สลับการเปิด/ปิด listbox เมื่อผู้ใช้กดปุ่ม trigger */
     trigger.addEventListener('click', function () {
       if (listbox.hidden) openListbox();
       else closeListbox(false);
     });
 
+    /** เปิดรายการด้วยปุ่มลูกศร/Enter/Space โดยป้องกันพฤติกรรมเริ่มต้นของปุ่ม */
     trigger.addEventListener('keydown', function (event) {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
@@ -622,10 +748,12 @@ function initializeCustomSelects() {
       }
     });
 
+    /** เลือก option ที่ผู้ใช้คลิกภายใน listbox */
     listbox.addEventListener('click', function (event) {
       selectOption(event.target.closest('.custom-select-option'));
     });
 
+    /** รองรับการเลื่อนตัวเลือก Home/End การเลือกด้วย Enter/Space และปิดด้วย Escape/Tab */
     listbox.addEventListener('keydown', function (event) {
       const options = enabledOptions();
       const currentIndex = options.indexOf(document.activeElement);
@@ -649,12 +777,14 @@ function initializeCustomSelects() {
     });
 
     select.addEventListener('change', syncValue);
+    /** ป้องกัน validation bubble เริ่มต้น แล้วย้ายโฟกัสไปยัง custom dropdown ที่ผิดพลาด */
     select.addEventListener('invalid', function (event) {
       event.preventDefault();
       trigger.setAttribute('aria-invalid', 'true');
       trigger.focus();
       openListbox();
     });
+    /** ซิงก์ปุ่ม custom select หลังฟอร์มถูกรีเซ็ตและค่าของ native select เปลี่ยนแล้ว */
     select.form?.addEventListener('reset', function () {
       window.setTimeout(syncValue);
     });
@@ -663,7 +793,9 @@ function initializeCustomSelects() {
   });
 
   // ปิดเมนู Dropdown อัตโนมัติเมื่อผู้ใช้คลิกพื้นที่ว่างนอกเมนู
+  /** ปิด custom dropdown และ material selector เมื่อคลิกนอกคอนโทรลเหล่านั้น */
   document.addEventListener('click', function (event) {
+    /** ปิด custom select ที่เปิดอยู่แต่ไม่ได้ครอบคลุมตำแหน่งคลิก */
     document.querySelectorAll('.custom-select.is-open').forEach(function (wrapper) {
       if (!wrapper.contains(event.target)) {
         wrapper.querySelector('.custom-select-options').hidden = true;
@@ -671,6 +803,7 @@ function initializeCustomSelects() {
         wrapper.classList.remove('is-open');
       }
     });
+    /** ยุบ material multi-select ที่เปิดอยู่เมื่อคลิกภายนอก */
     document.querySelectorAll('.material-multi-select[open]').forEach(function (wrapper) {
       if (!wrapper.contains(event.target)) wrapper.open = false;
     });
@@ -678,6 +811,12 @@ function initializeCustomSelects() {
 }
 
 // ซิงค์ค่าที่แสดงบนปุ่ม Custom Dropdown ให้ตรงกับค่าใน <select> (ใช้เมื่อเซ็ตค่าผ่าน JS ตอนเปิด Modal แก้ไข)
+/**
+ * ส่ง change event ให้ select เพื่อซิงก์ค่าที่แสดงบน custom dropdown
+ * @param {string} selectId id ของ select ที่ต้องการรีเฟรช
+ * @returns {void}
+ * มีผลข้างเคียง dispatch DOM event เมื่อพบ select ที่ระบุ
+ */
 function refreshCustomSelect(selectId) {
   const select = document.getElementById(selectId);
   if (select) select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -688,6 +827,11 @@ function refreshCustomSelect(selectId) {
 // ============================================================================
 
 // คืนค่ารายการข้อมูลที่ผ่านการกรองของตารางตามชื่อคีย์ ('products', 'admins', หรือ 'members')
+/**
+ * เลือกอาร์เรย์ filtered ที่สัมพันธ์กับคีย์ตาราง
+ * @param {'products'|'admins'|'members'} tableKey ชื่อตาราง
+ * @returns {Array<object>} รายการที่ผ่านการกรอง; คีย์ที่ไม่ใช่ products/admins ใช้สมาชิก
+ */
 function getFilteredListByKey(tableKey) {
   if (tableKey === 'products') return filteredProducts;
   if (tableKey === 'admins') return filteredAdmins;
@@ -695,6 +839,13 @@ function getFilteredListByKey(tableKey) {
 }
 
 // ตัดแบ่งรายการข้อมูลเฉพาะหน้าปัจจุบัน (5 รายการต่อหน้า) เพื่อนำไปแสดงในตาราง
+/**
+ * คืนเฉพาะรายการที่อยู่ในหน้าปัจจุบันและปรับหมายเลขหน้าให้อยู่ในขอบเขต
+ * @param {'products'|'admins'|'members'} tableKey ตารางที่กำลังแบ่งหน้า
+ * @param {Array<object>} items รายการที่ต้องแบ่งหน้า
+ * @returns {Array<object>} รายการไม่เกิน TABLE_PAGE_SIZE ของหน้าปัจจุบัน
+ * มีผลข้างเคียงแก้ currentTablePages เมื่อหน้าปัจจุบันเกินจำนวนหน้าที่มี
+ */
 function getTablePageItems(tableKey, items) {
   const pageCount = Math.max(1, Math.ceil(items.length / TABLE_PAGE_SIZE));
   currentTablePages[tableKey] = Math.min(currentTablePages[tableKey], pageCount);
@@ -703,6 +854,13 @@ function getTablePageItems(tableKey, items) {
 }
 
 // สร้างปุ่มหมายเลขหน้า (Pagination Bar) ด้านล่างตารางโดยอัตโนมัติเมื่อมีข้อมูลเกิน 1 หน้า
+/**
+ * วาดแถบ pagination ของตาราง หรือซ่อนเมื่อมีข้อมูลไม่เกินหนึ่งหน้า
+ * @param {'products'|'admins'|'members'} tableKey ตารางเป้าหมาย
+ * @param {number} itemCount จำนวนรายการที่ผ่านการกรอง
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยน visibility และ HTML ของแถบ pagination
+ */
 function renderTablePagination(tableKey, itemCount) {
   const pagination = document.querySelector('.pagination-bar[data-pagination="' + tableKey + '"]');
   if (!pagination) return;
@@ -716,6 +874,7 @@ function renderTablePagination(tableKey, itemCount) {
 
   pagination.hidden = false;
   const currentPage = currentTablePages[tableKey];
+  /** สร้างปุ่มหมายเลขหน้าพร้อมระบุหน้าปัจจุบันและ handler สำหรับเปลี่ยนหน้า */
   const pageButtons = Array.from({ length: pageCount }, function (_, index) {
     const pageNumber = index + 1;
     return '<button type="button" class="page-num-btn' + (pageNumber === currentPage ? ' active' : '') +
@@ -734,6 +893,12 @@ function renderTablePagination(tableKey, itemCount) {
 }
 
 // สั่งวาดตารางใหม่ตามชื่อคีย์ของตารางเมื่อเปลี่ยนหน้า
+/**
+ * เรียก renderer ของตารางตามคีย์ที่เลือก
+ * @param {'products'|'admins'|'members'} tableKey ตารางที่จะวาด
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยนเนื้อหาตารางที่เกี่ยวข้อง
+ */
 function renderTableByKey(tableKey) {
   if (tableKey === 'products') renderProductTable();
   else if (tableKey === 'admins') renderAdminTable();
@@ -741,6 +906,13 @@ function renderTableByKey(tableKey) {
 }
 
 // จัดการเมื่อผู้ใช้คลิกหมายเลขหน้าโดยตรง
+/**
+ * เปลี่ยนตารางไปยังหมายเลขหน้าที่คลิก หากคีย์และหมายเลขหน้าใช้งานได้
+ * @param {HTMLElement} btnEl ปุ่ม pagination ที่ถูกคลิก
+ * @param {number} pageNumber หมายเลขหน้าแบบเริ่มนับจาก 1
+ * @returns {void}
+ * มีผลข้างเคียงอัปเดต currentTablePages วาดตาราง และแสดง toast เมื่อเปลี่ยนหน้า
+ */
 function handlePaginationClick(btnEl, pageNumber) {
   const pagination = btnEl.closest('.pagination-bar');
   const tableKey = pagination && pagination.dataset.pagination;
@@ -755,6 +927,13 @@ function handlePaginationClick(btnEl, pageNumber) {
 }
 
 // จัดการเมื่อผู้ใช้คลิกปุ่มลูกศรเลื่อนหน้าก่อนหน้า (<) หรือหน้าถัดไป (>)
+/**
+ * เลื่อนตารางหนึ่งหน้าไปตามทิศทางที่ระบุ โดยไม่ออกนอกช่วงหน้าที่มี
+ * @param {HTMLElement} btnEl ปุ่มก่อนหน้าหรือถัดไปที่ถูกคลิก
+ * @param {-1|1} direction ทิศทางเลื่อน: -1 ย้อนกลับ, 1 ไปข้างหน้า
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยน currentTablePages วาดตารางเมื่อหน้าเปลี่ยน และแสดง toast
+ */
 function handlePaginationStep(btnEl, direction) {
   const pagination = btnEl.closest('.pagination-bar');
   const tableKey = pagination && pagination.dataset.pagination;
@@ -774,6 +953,13 @@ function handlePaginationStep(btnEl, direction) {
 // ============================================================================
 
 // สลับการแสดงผลช่องรหัสผ่านระหว่างซ่อน ('password') กับแสดงข้อความ ('text') พร้อมเปลี่ยนไอคอนดวงตา
+/**
+ * สลับชนิด input รหัสผ่านและไอคอนที่ปุ่มระบุ
+ * @param {string} inputId id ของช่องรหัสผ่าน
+ * @param {HTMLElement} btnEl ปุ่มที่มีรูปไอคอนและใช้สลับสถานะ
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยน type, src และ aria-label ใน DOM; หยุดเมื่อไม่พบ input
+ */
 function togglePasswordVisibility(inputId, btnEl) {
   const input = document.getElementById(inputId);
   if (!input) return;
@@ -789,6 +975,12 @@ function togglePasswordVisibility(inputId, btnEl) {
 }
 
 // ตรวจสอบการล็อกอินของผู้ดูแลระบบ บันทึกชื่อผู้ดูแลลงใน localStorage และเปลี่ยนหน้าไปยัง Product Management
+/**
+ * จัดการ submit หน้าเข้าสู่ระบบแบบ mock โดยแจ้งว่าการเข้าสู่ระบบยังไม่พร้อม
+ * @param {Event} event เหตุการณ์ submit ซึ่งอาจไม่มีในกรณีเรียกจากโค้ด
+ * @returns {void}
+ * มีผลข้างเคียงป้องกันการส่งฟอร์มและแสดง toast; ไม่ทำการยืนยันตัวตนจริง
+ */
 function handleAdminLogin(event) {
   if (event) event.preventDefault();
   showToast('Administrator sign-in is unavailable. Please reload and try again.');
@@ -799,6 +991,14 @@ function handleAdminLogin(event) {
 // ============================================================================
 
 // อ่านไฟล์รูปภาพที่ผู้ใช้อัปโหลด (PNG/JPG) ตรวจสอบขนาดไฟล์ และแสดงภาพตัวอย่าง (Preview) ใน Dropzone
+/**
+ * ตรวจชนิด/ขนาดไฟล์รูป อ่านเป็น data URL และอัปเดตภาพตัวอย่างของฟอร์ม
+ * @param {'add'|'edit'} mode ฟอร์มเพิ่มหรือแก้ไขสินค้าที่เลือกรูป
+ * @param {'image'|'additionalImage'} field ช่องรูปหลักหรือรูปเพิ่มเติม
+ * @param {HTMLInputElement} input input file ที่มีไฟล์ซึ่งเลือกไว้
+ * @returns {void}
+ * มีผลข้างเคียงอ่านไฟล์ อัปเดต selectedProductImages/preview และแสดง toast เมื่อไฟล์ใช้ไม่ได้
+ */
 function handleProductImageSelection(mode, field, input) {
   const file = input.files && input.files[0];
   if (!file) return;
@@ -815,6 +1015,7 @@ function handleProductImageSelection(mode, field, input) {
   }
 
   const reader = new FileReader();
+  /** รับ data URL หลัง FileReader อ่านสำเร็จและตั้งภาพตัวอย่างตามฟิลด์ */
   reader.onload = function () {
     if (typeof reader.result !== 'string') {
       showToast('Could not load the selected image. Please try again.');
@@ -830,6 +1031,7 @@ function handleProductImageSelection(mode, field, input) {
     preview.hidden = false;
     preview.closest('.upload-dropzone').classList.add('has-image');
   };
+  /** ล้าง input และแจ้งผู้ใช้เมื่อเบราว์เซอร์อ่านไฟล์ไม่สำเร็จ */
   reader.onerror = function () {
     input.value = '';
     showToast('Could not read the selected image. Please try again.');
@@ -838,6 +1040,15 @@ function handleProductImageSelection(mode, field, input) {
 }
 
 // รองรับการลากไฟล์รูปภาพมาวาง (Drag & Drop) ลงในกรอบอัปโหลดของฟอร์มสินค้า
+/**
+ * รับไฟล์ที่ลากมาวางใน dropzone และส่งต่อให้ขั้นตอนตรวจสอบ/แสดงตัวอย่างเดียวกับ input
+ * @param {DragEvent} event เหตุการณ์ drop ของ dropzone
+ * @param {'add'|'edit'} mode ฟอร์มสินค้าที่กำลังแก้ไข
+ * @param {'image'|'additionalImage'} field ช่องรูปเป้าหมาย
+ * @param {string} inputId id ของ input file ที่ใช้รับไฟล์
+ * @returns {void}
+ * มีผลข้างเคียงยกเลิกพฤติกรรมเบราว์เซอร์ ลบคลาส dragover และกำหนดไฟล์ให้ input
+ */
 function handleProductImageDrop(event, mode, field, inputId) {
   event.preventDefault();
   event.currentTarget.classList.remove('dragover');
@@ -849,6 +1060,11 @@ function handleProductImageDrop(event, mode, field, inputId) {
 }
 
 // วาดแถวข้อมูลสินค้าลงในตาราง #product-table-body พร้อมปุ่มแก้ไขและลบ
+/**
+ * วาดแถวสินค้าของหน้าปัจจุบันและแถบ pagination ในตารางสินค้า
+ * @returns {void}
+ * มีผลข้างเคียงแทนที่ DOM ของตาราง; แสดงข้อความว่างเมื่อไม่มีผลลัพธ์
+ */
 function renderProductTable() {
   const tbody = document.getElementById('product-table-body');
   if (!tbody) return;
@@ -860,6 +1076,7 @@ function renderProductTable() {
     return;
   }
 
+  /** แปลงสินค้าแต่ละรายการเป็นแถวพร้อมรูปและปุ่มจัดการ */
   tbody.innerHTML = pageItems.map(function (item) {
     return (
       '<tr>' +
@@ -886,6 +1103,12 @@ function renderProductTable() {
 }
 
 // ค้นหาสินค้าแบบหลายเงื่อนไข (รหัสสินค้า, ชื่อ, หมวดหมู่, วัสดุ, และช่วงราคาต่ำสุด-สูงสุด)
+/**
+ * กรองสินค้าในหน่วยความจำตามค่าฟอร์มและแสดงผลลัพธ์ตั้งแต่หน้าแรก
+ * @param {Event} event เหตุการณ์ submit ซึ่งอาจไม่มีเมื่อเรียกโดยตรง
+ * @returns {void}
+ * มีผลข้างเคียงปิด multi-select วัสดุ เปลี่ยนรายการที่กรอง วาดตาราง และแสดง toast
+ */
 function handleProductSearch(event) {
   if (event) event.preventDefault();
   const materialControl = document.getElementById('search-prod-material');
@@ -901,6 +1124,7 @@ function handleProductSearch(event) {
   const minPrice = minPriceStr !== '' ? parseFloat(minPriceStr) : null;
   const maxPrice = maxPriceStr !== '' ? parseFloat(maxPriceStr) : null;
 
+  /** เก็บสินค้าที่ตรงกับตัวกรองทุกข้อ รวมวัสดุที่เลือกทุกชนิด */
   filteredProducts = productsData.filter(function (p) {
     if (codeVal && !p.code.toLowerCase().includes(codeVal)) return false;
     if (nameVal && !p.name.toLowerCase().includes(nameVal)) return false;
@@ -908,7 +1132,9 @@ function handleProductSearch(event) {
     if (materialVals.length) {
       const productMaterials = getProductMaterialText(p.material)
         .split(',')
+        /** ทำชื่อวัสดุของสินค้าให้เป็นตัวพิมพ์เล็กเพื่อเทียบแบบไม่สนตัวพิมพ์ */
         .map(function (material) { return material.trim().toLowerCase(); });
+      /** ต้องมีวัสดุที่ตรงกับ checkbox ทุกตัวที่เลือก */
       if (!materialVals.every(function (material) {
         return productMaterials.includes(material.toLowerCase());
       })) return false;
@@ -924,6 +1150,11 @@ function handleProductSearch(event) {
 }
 
 // ล้างค่าในฟอร์มค้นหาสินค้าและแสดงสินค้าทั้งหมด (Select All)
+/**
+ * รีเซ็ตตัวกรองสินค้า ปิดกล่องวัสดุ และคืนรายการสินค้าทั้งหมด
+ * @returns {void}
+ * มีผลข้างเคียงรีเซ็ตฟอร์ม สถานะ pagination ตาราง และ toast
+ */
 function resetProductSearch() {
   const form = document.getElementById('product-search-form');
   if (form) form.reset();
@@ -937,11 +1168,17 @@ function resetProductSearch() {
 }
 
 // เปิดหน้าต่าง Modal สำหรับเพิ่มสินค้าใหม่ พร้อมรีเซ็ตค่าและรูปตัวอย่างเดิม
+/**
+ * ล้างฟอร์มและรูปที่เลือกไว้ก่อนเปิด modal เพิ่มสินค้า
+ * @returns {void}
+ * มีผลข้างเคียงรีเซ็ต input, preview, วัสดุที่เลือก และแสดง modal
+ */
 function openAddProductModal() {
   const form = document.getElementById('add-product-form');
   if (form) form.reset();
   selectedProductImages.add.image = '';
   selectedProductImages.add.additionalImage = '';
+  /** ล้างตัวอย่างรูปภาพและสถานะของแต่ละ dropzone ก่อนเริ่มเพิ่มสินค้าใหม่ */
   ['add-prod-image-preview', 'add-prod-additional-image-preview'].forEach(function (id) {
     const preview = document.getElementById(id);
     if (preview) {
@@ -950,6 +1187,7 @@ function openAddProductModal() {
       preview.closest('.upload-dropzone').classList.remove('has-image');
     }
   });
+  /** ล้างค่าของ input file ที่เกี่ยวข้องกับรูปหลักและรูปเพิ่มเติม */
   ['add-prod-image', 'add-prod-additional-image'].forEach(function (id) {
     const input = document.getElementById(id);
     if (input) input.value = '';
@@ -959,6 +1197,12 @@ function openAddProductModal() {
 }
 
 // บันทึกสินค้าใหม่จากฟอร์ม Add New Product เข้าสู่รายการสินค้าและอัปเดตตาราง
+/**
+ * ตรวจข้อมูลพื้นฐาน สร้างสินค้าใหม่จากฟอร์ม และเพิ่มลงในชุดข้อมูลที่แสดง
+ * @param {Event} event เหตุการณ์ submit ซึ่งอาจไม่มีเมื่อเรียกจากปุ่ม/โค้ด
+ * @returns {void}
+ * มีผลข้างเคียงป้องกัน reload เพิ่มสินค้าในหน่วยความจำ วาดตาราง ปิด modal และแสดง toast
+ */
 function submitAddProduct(event) {
   if (event) event.preventDefault();
   const materials = getSelectedMaterials('add-prod-material');
@@ -967,6 +1211,7 @@ function submitAddProduct(event) {
     return;
   }
   const code = (document.getElementById('add-prod-code')?.value || '').trim() || ('NW-G-P' + (productsData.length + 1));
+  /** ป้องกันรหัสสินค้าซ้ำโดยไม่สนตัวพิมพ์เล็ก/ใหญ่ */
   if (productsData.some(function (product) { return product.code.toLowerCase() === code.toLowerCase(); })) {
     showToast('Product code ' + code + ' already exists.');
     return;
@@ -1004,7 +1249,14 @@ function submitAddProduct(event) {
 }
 
 // เปิดหน้าต่าง Modal แก้ไขสินค้า พร้อมดึงข้อมูลเดิมของสินค้าชิ้นนั้นมาเติมลงในฟอร์ม
+/**
+ * เติมข้อมูลสินค้าที่ตรงกับ code ลงฟอร์มแก้ไขและแสดงภาพตัวอย่างเดิม
+ * @param {string} code รหัสสินค้าที่ต้องการแก้ไข
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยนค่า input/ตัวเลือก/รูปตัวอย่าง และเปิด modal เมื่อพบสินค้า
+ */
 function openEditProductModal(code) {
+  /** ค้นหาสินค้าด้วยรหัสที่ใช้เป็น key ในตาราง */
   const prod = productsData.find(function (p) { return p.code === code; });
   if (!prod) return;
 
@@ -1025,6 +1277,7 @@ function openEditProductModal(code) {
   const addImgPreview = document.getElementById('edit-prod-add-img-preview');
   selectedProductImages.edit.image = '';
   selectedProductImages.edit.additionalImage = '';
+  /** ล้างไฟล์ใหม่ที่เลือกค้างไว้จากการเปิดฟอร์มก่อนหน้า */
   ['edit-prod-image', 'edit-prod-additional-image'].forEach(function (id) {
     const input = document.getElementById(id);
     if (input) input.value = '';
@@ -1042,6 +1295,12 @@ function openEditProductModal(code) {
 }
 
 // แสดงหน้าต่างยืนยัน (Confirmation Modal) ก่อนบันทึกการอัปเดตข้อมูลสินค้า
+/**
+ * ตรวจวัสดุและเปิด confirmation modal ก่อนนำค่าฟอร์มไปอัปเดตสินค้า
+ * @param {Event} event เหตุการณ์ submit ของฟอร์มแก้ไข
+ * @returns {void}
+ * มีผลข้างเคียงป้องกัน reload และลงทะเบียน callback ซึ่งแก้ข้อมูล/วาดตาราง/ปิด modal เมื่อยืนยัน
+ */
 function requestUpdateProduct(event) {
   if (event) event.preventDefault();
   const materials = getSelectedMaterials('edit-prod-material');
@@ -1051,11 +1310,14 @@ function requestUpdateProduct(event) {
   }
   openConfirmModal(
     'Are you sure you want to <u>update</u> this product?',
+    /** ปรับข้อมูลสินค้าเมื่อยืนยัน พร้อมป้องกันรหัสซ้ำและคงค่ารูปเดิมหากไม่มีรูปใหม่ */
     function () {
       const origCode = document.getElementById('edit-prod-original-code').value;
+      /** ค้นหาสินค้าต้นทางด้วยรหัสเดิมก่อนแทนค่าฟิลด์ */
       const prod = productsData.find(function (p) { return p.code === origCode; });
       if (prod) {
         const updatedCode = document.getElementById('edit-prod-code').value.trim() || prod.code;
+        /** ตรวจว่ารหัสที่แก้ไม่ซ้ำกับสินค้าอื่นในแค็ตตาล็อก */
         if (productsData.some(function (product) {
           return product !== prod && product.code.toLowerCase() === updatedCode.toLowerCase();
         })) {
@@ -1084,11 +1346,20 @@ function requestUpdateProduct(event) {
 }
 
 // แสดงหน้าต่างยืนยัน (Confirmation Modal) ก่อนลบสินค้าออกจากรายการ
+/**
+ * ขอคำยืนยันก่อนนำสินค้าออกจากข้อมูลและผลการค้นหาปัจจุบัน
+ * @param {string} code รหัสสินค้าที่ต้องการลบ
+ * @returns {void}
+ * มีผลข้างเคียงเปิด modal; callback เมื่อยืนยันจะกรองข้อมูล วาดตาราง และแจ้ง toast
+ */
 function requestDeleteProduct(code) {
   openConfirmModal(
     'Are you sure you want to <u>delete</u> this product?',
+    /** ลบสินค้ารหัสนี้จากทั้งชุดข้อมูลและชุดผลลัพธ์หลังผู้ใช้ยืนยัน */
     function () {
+      /** สร้างชุดข้อมูลหลักใหม่โดยไม่รวมสินค้ารหัสเป้าหมาย */
       productsData = productsData.filter(function (p) { return p.code !== code; });
+      /** ตัดรายการเป้าหมายออกจากผลลัพธ์ที่กรองไว้ด้วย */
       filteredProducts = filteredProducts.filter(function (p) { return p.code !== code; });
       renderProductTable();
       showToast('Deleted product ' + code + '.');
@@ -1101,6 +1372,11 @@ function requestDeleteProduct(code) {
 // ============================================================================
 
 // วาดแถวข้อมูลบัญชีผู้ดูแลระบบลงในตาราง #admin-table-body
+/**
+ * วาดแถวบัญชีผู้ดูแลของหน้าปัจจุบันพร้อมป้ายสถานะและปุ่มจัดการ
+ * @returns {void}
+ * มีผลข้างเคียงแทนที่ DOM ตารางและอัปเดต pagination; แสดงสถานะว่างเมื่อไม่มีบัญชี
+ */
 function renderAdminTable() {
   const tbody = document.getElementById('admin-table-body');
   if (!tbody) return;
@@ -1112,6 +1388,7 @@ function renderAdminTable() {
     return;
   }
 
+  /** สร้างแถวตารางสำหรับบัญชีผู้ดูแลแต่ละรายการในหน้าปัจจุบัน */
   tbody.innerHTML = pageItems.map(function (adm) {
     const fullName = adm.firstName + ' ' + adm.lastName;
     const badgeClass = adm.status === 'Active' ? 'status-badge active' : 'status-badge inactive';
@@ -1136,6 +1413,12 @@ function renderAdminTable() {
 }
 
 // ฟังก์ชันตัวกรองบัญชีผู้ใช้ส่วนกลาง (ใช้ร่วมกันระหว่างการค้นหา Admin และการค้นหา Member)
+/**
+ * กรองบัญชีต้นทางตามค่า id, username, ชื่อเต็ม, email และสถานะจากฟอร์ม prefix ที่ระบุ
+ * @param {Array<object>} sourceList รายการบัญชีที่ต้องการกรอง
+ * @param {'admin'|'member'} prefix คำนำหน้าช่องค้นหาใน DOM
+ * @returns {Array<object>} รายการบัญชีที่ตรงเงื่อนไขทุกค่าที่กรอก
+ */
 function filterAccountsByQuery(sourceList, prefix) {
   const idVal = (document.getElementById('search-' + prefix + '-id')?.value || '').trim().toLowerCase();
   const userVal = (document.getElementById('search-' + prefix + '-username')?.value || '').trim().toLowerCase();
@@ -1143,6 +1426,7 @@ function filterAccountsByQuery(sourceList, prefix) {
   const emailVal = (document.getElementById('search-' + prefix + '-email')?.value || '').trim().toLowerCase();
   const statusVal = (document.getElementById('search-' + prefix + '-status')?.value || '').trim();
 
+  /** ตรวจแต่ละบัญชีกับเงื่อนไขค้นหาที่ผู้ใช้ระบุและตัดรายการที่ไม่ตรง */
   return sourceList.filter(function (acc) {
     const fullName = (acc.firstName + ' ' + acc.lastName).toLowerCase();
     if (idVal && !acc.id.toLowerCase().includes(idVal)) return false;
@@ -1155,6 +1439,12 @@ function filterAccountsByQuery(sourceList, prefix) {
 }
 
 // ค้นหาบัญชีผู้ดูแลระบบตามเงื่อนไขที่ระบุในฟอร์ม
+/**
+ * กรองบัญชีผู้ดูแล รีเซ็ตหน้าปัจจุบัน และวาดผลลัพธ์
+ * @param {Event} event เหตุการณ์ submit ซึ่งอาจไม่มีเมื่อเรียกโดยตรง
+ * @returns {void}
+ * มีผลข้างเคียงป้องกัน reload แก้รายการกรอง วาดตาราง และแสดง toast
+ */
 function handleAdminSearch(event) {
   if (event) event.preventDefault();
   filteredAdmins = filterAccountsByQuery(adminsData, 'admin');
@@ -1164,6 +1454,11 @@ function handleAdminSearch(event) {
 }
 
 // ล้างค่าการค้นหาผู้ดูแลระบบและแสดงบัญชีทั้งหมด
+/**
+ * รีเซ็ตฟอร์มค้นหาผู้ดูแลและวาดบัญชีทั้งหมดจากหน้าแรก
+ * @returns {void}
+ * มีผลข้างเคียงรีเซ็ตฟอร์ม สถานะหน้า ตาราง และ toast
+ */
 function resetAdminSearch() {
   const form = document.getElementById('admin-search-form');
   if (form) form.reset();
@@ -1174,6 +1469,11 @@ function resetAdminSearch() {
 }
 
 // เปิดหน้าต่าง Modal สำหรับเพิ่มบัญชีผู้ดูแลระบบใหม่
+/**
+ * ล้างฟอร์มเพิ่มผู้ดูแลและเปิด modal สำหรับกรอกบัญชีใหม่
+ * @returns {void}
+ * มีผลข้างเคียงรีเซ็ตฟอร์มและแสดง modal
+ */
 function openAddAdminModal() {
   const form = document.getElementById('add-admin-form');
   if (form) form.reset();
@@ -1181,6 +1481,12 @@ function openAddAdminModal() {
 }
 
 // บันทึกบัญชีผู้ดูแลระบบใหม่จากฟอร์ม Add New Admin ลงในรายการข้อมูล
+/**
+ * ตรวจรหัสผู้ดูแล เก็บค่าฟอร์มเป็นบัญชีใหม่ และรีเฟรชตาราง
+ * @param {Event} event เหตุการณ์ submit ซึ่งอาจไม่มีเมื่อเรียกโดยตรง
+ * @returns {void}
+ * มีผลข้างเคียงป้องกัน reload เพิ่มข้อมูลในหน่วยความจำ วาดตาราง ปิด modal และแสดง toast
+ */
 function submitAddAdmin(event) {
   if (event) event.preventDefault();
   const id = (document.getElementById('add-admin-id')?.value || '').trim();
@@ -1188,6 +1494,7 @@ function submitAddAdmin(event) {
     showToast('Admin ID is required.');
     return;
   }
+  /** ป้องกันการเพิ่มบัญชีที่ใช้รหัสซ้ำโดยไม่สนตัวพิมพ์ */
   if (adminsData.some(function (admin) { return admin.id.toLowerCase() === id.toLowerCase(); })) {
     showToast('Admin ID ' + id + ' already exists.');
     return;
@@ -1218,7 +1525,14 @@ function submitAddAdmin(event) {
 }
 
 // เปิดหน้าต่าง Modal แก้ไขบัญชีผู้ดูแลระบบ พร้อมดึงข้อมูลเดิมมาแสดงในฟอร์ม
+/**
+ * เติมข้อมูลบัญชีผู้ดูแลที่ระบุลงในฟอร์มและเปิด modal แก้ไข
+ * @param {string} id รหัสบัญชีผู้ดูแล
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยนค่า input/select และเปิด modal เมื่อพบข้อมูล
+ */
 function openEditAdminModal(id) {
+  /** หา record ที่ต้องการแก้ไขจากรหัสบัญชี */
   const adm = adminsData.find(function (a) { return a.id === id; });
   if (!adm) return;
 
@@ -1236,15 +1550,24 @@ function openEditAdminModal(id) {
 }
 
 // แสดงหน้าต่างยืนยันก่อนอัปเดตข้อมูลบัญชีผู้ดูแลระบบ
+/**
+ * เปิดกล่องยืนยันและอัปเดตบัญชีผู้ดูแลเมื่อผู้ใช้ยืนยัน
+ * @param {Event} event เหตุการณ์ submit ของฟอร์มแก้ไข
+ * @returns {void}
+ * มีผลข้างเคียงป้องกัน reload และลงทะเบียน callback สำหรับแก้ข้อมูล/วาดตาราง/แจ้งสถานะ
+ */
 function requestUpdateAdmin(event) {
   if (event) event.preventDefault();
   openConfirmModal(
     'Are you sure you want to <u>update</u> this account?',
+    /** บันทึกฟิลด์ที่แก้ไขหลังยืนยัน และหยุดเมื่อรหัสใหม่ชนกับบัญชีอื่น */
     function () {
       const origId = document.getElementById('edit-admin-original-id').value;
+      /** ค้นหาข้อมูลเดิมด้วยรหัสก่อนเริ่มอัปเดต */
       const adm = adminsData.find(function (a) { return a.id === origId; });
       if (adm) {
         const updatedId = document.getElementById('edit-admin-id').value.trim() || adm.id;
+        /** ตรวจรหัสใหม่ว่าซ้ำกับผู้ดูแลรายอื่นหรือไม่ */
         if (adminsData.some(function (admin) {
           return admin !== adm && admin.id.toLowerCase() === updatedId.toLowerCase();
         })) {
@@ -1269,11 +1592,20 @@ function requestUpdateAdmin(event) {
 }
 
 // แสดงหน้าต่างยืนยันก่อนลบบัญชีผู้ดูแลระบบ
+/**
+ * ขอคำยืนยันก่อนลบบัญชีผู้ดูแลออกจากข้อมูลและผลการค้นหา
+ * @param {string} id รหัสบัญชีที่ต้องการลบ
+ * @returns {void}
+ * มีผลข้างเคียงเปิด modal; callback เมื่อยืนยันจะกรองข้อมูล วาดตาราง และแสดง toast
+ */
 function requestDeleteAdmin(id) {
   openConfirmModal(
     'Are you sure you want to <u>delete</u> this account?',
+    /** ลบบัญชีผู้ดูแลที่เลือกออกจากทั้งข้อมูลหลักและผลการค้นหา */
     function () {
+      /** สร้างรายการผู้ดูแลใหม่โดยไม่รวมบัญชีเป้าหมาย */
       adminsData = adminsData.filter(function (a) { return a.id !== id; });
+      /** ลบรายการเดียวกันออกจากผลลัพธ์ที่กำลังแสดง */
       filteredAdmins = filteredAdmins.filter(function (a) { return a.id !== id; });
       renderAdminTable();
       showToast('Deleted administrator account ' + id + '.');
@@ -1286,6 +1618,11 @@ function requestDeleteAdmin(id) {
 // ============================================================================
 
 // วาดแถวข้อมูลบัญชีสมาชิกลงในตาราง #member-table-body
+/**
+ * วาดแถวบัญชีสมาชิกของหน้าปัจจุบัน พร้อมสถานะและปุ่มแก้ไข/ลบ
+ * @returns {void}
+ * มีผลข้างเคียงแทนที่ DOM ตารางและอัปเดต pagination; แสดงสถานะว่างเมื่อไม่มีสมาชิก
+ */
 function renderMemberTable() {
   const tbody = document.getElementById('member-table-body');
   if (!tbody) return;
@@ -1297,6 +1634,7 @@ function renderMemberTable() {
     return;
   }
 
+  /** สร้างแถวตารางสมาชิกจากรายการในหน้าปัจจุบัน */
   tbody.innerHTML = pageItems.map(function (mem) {
     const fullName = mem.firstName + ' ' + mem.lastName;
     const badgeClass = mem.status === 'Active' ? 'status-badge active' : 'status-badge inactive';
@@ -1321,6 +1659,12 @@ function renderMemberTable() {
 }
 
 // ค้นหาบัญชีสมาชิกตามเงื่อนไขที่ระบุในฟอร์ม
+/**
+ * กรองสมาชิก รีเซ็ต pagination และแสดงตารางผลการค้นหา
+ * @param {Event} event เหตุการณ์ submit ซึ่งอาจไม่มีเมื่อเรียกโดยตรง
+ * @returns {void}
+ * มีผลข้างเคียงป้องกัน reload ปรับ filteredMembers วาดตาราง และแสดง toast
+ */
 function handleMemberSearch(event) {
   if (event) event.preventDefault();
   filteredMembers = filterAccountsByQuery(membersData, 'member');
@@ -1330,6 +1674,11 @@ function handleMemberSearch(event) {
 }
 
 // ล้างค่าการค้นหาสมาชิกและแสดงบัญชีทั้งหมด
+/**
+ * รีเซ็ตฟอร์มค้นหาสมาชิกและแสดงบัญชีทั้งหมดจากหน้าแรก
+ * @returns {void}
+ * มีผลข้างเคียงรีเซ็ตฟอร์ม pagination ตาราง และ toast
+ */
 function resetMemberSearch() {
   const form = document.getElementById('member-search-form');
   if (form) form.reset();
@@ -1340,7 +1689,14 @@ function resetMemberSearch() {
 }
 
 // เปิดหน้าต่าง Modal แก้ไขข้อมูลสมาชิก พร้อมดึงข้อมูลเดิมมาแสดงในฟอร์ม (โดยวันที่สมัครเป็นแบบอ่านอย่างเดียว)
+/**
+ * เติมข้อมูลสมาชิกในฟอร์มแก้ไข โดยวันที่สมัครแสดงเป็นข้อมูลเดิม และเปิด modal
+ * @param {string} id รหัสสมาชิกที่ต้องการแก้ไข
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยนค่า input/select และเปิด modal เมื่อพบสมาชิก
+ */
 function openEditMemberModal(id) {
+  /** หา record สมาชิกตามรหัสก่อนเติมค่าฟอร์ม */
   const mem = membersData.find(function (m) { return m.id === id; });
   if (!mem) return;
 
@@ -1360,15 +1716,24 @@ function openEditMemberModal(id) {
 }
 
 // แสดงหน้าต่างยืนยันก่อนอัปเดตข้อมูลบัญชีสมาชิก
+/**
+ * ขอคำยืนยันก่อนบันทึกการแก้ไขสมาชิกและอัปเดตตารางหลังยืนยัน
+ * @param {Event} event เหตุการณ์ submit ของฟอร์มสมาชิก
+ * @returns {void}
+ * มีผลข้างเคียงป้องกัน reload และลงทะเบียน callback แก้ข้อมูล/ปิด modal/วาดตาราง
+ */
 function requestUpdateMember(event) {
   if (event) event.preventDefault();
   openConfirmModal(
     'Are you sure you want to <u>update</u> this account?',
+    /** บันทึกข้อมูลสมาชิกหลังยืนยันและปฏิเสธรหัสใหม่ที่ชนกับสมาชิกอื่น */
     function () {
       const origId = document.getElementById('edit-member-original-id').value;
+      /** ค้นหาสมาชิกต้นทางด้วยรหัสเดิม */
       const mem = membersData.find(function (m) { return m.id === origId; });
       if (mem) {
         const updatedId = document.getElementById('edit-member-id').value.trim() || mem.id;
+        /** ตรวจว่ารหัสที่จะเปลี่ยนไม่ซ้ำกับสมาชิกคนอื่น */
         if (membersData.some(function (member) {
           return member !== mem && member.id.toLowerCase() === updatedId.toLowerCase();
         })) {
@@ -1394,11 +1759,20 @@ function requestUpdateMember(event) {
 }
 
 // แสดงหน้าต่างยืนยันก่อนลบบัญชีสมาชิก
+/**
+ * ขอคำยืนยันก่อนลบบัญชีสมาชิกจากข้อมูลและผลการค้นหา
+ * @param {string} id รหัสสมาชิกที่ต้องการลบ
+ * @returns {void}
+ * มีผลข้างเคียงเปิด modal; callback เมื่อยืนยันจะกรองข้อมูล วาดตาราง และแจ้งผล
+ */
 function requestDeleteMember(id) {
   openConfirmModal(
     'Are you sure you want to <u>delete</u> this account?',
+    /** นำสมาชิกเป้าหมายออกจากข้อมูลหลักและผลการค้นหาหลังได้รับการยืนยัน */
     function () {
+      /** กรองสมาชิกที่ลบออกจากชุดข้อมูลหลัก */
       membersData = membersData.filter(function (m) { return m.id !== id; });
+      /** กรองสมาชิกที่ลบออกจากรายการที่กำลังแสดง */
       filteredMembers = filteredMembers.filter(function (m) { return m.id !== id; });
       renderMemberTable();
       showToast('Deleted member account ' + id + '.');
@@ -1411,18 +1785,35 @@ function requestDeleteMember(id) {
 // ============================================================================
 
 // เปิดหน้าต่าง Modal ตาม ID ที่ระบุ
+/**
+ * เพิ่มคลาส open ให้ modal ที่ตรงกับ id หากพบองค์ประกอบ
+ * @param {string} modalId id ของ modal ที่ต้องการเปิด
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยนคลาสขององค์ประกอบใน DOM
+ */
 function openModalById(modalId) {
   const el = document.getElementById(modalId);
   if (el) el.classList.add('open');
 }
 
 // ปิดหน้าต่าง Modal ตาม ID ที่ระบุ
+/**
+ * ลบคลาส open จาก modal ที่ตรงกับ id หากพบองค์ประกอบ
+ * @param {string} modalId id ของ modal ที่ต้องการปิด
+ * @returns {void}
+ * มีผลข้างเคียงเปลี่ยนคลาสขององค์ประกอบใน DOM
+ */
 function closeModalById(modalId) {
   const el = document.getElementById(modalId);
   if (el) el.classList.remove('open');
 }
 
 // สร้างหน้าต่างยืนยันการแก้ไข/ลบ (Confirmation Modal) จากจุดเดียวใน JS เพื่อใช้ร่วมกันทุกหน้าจัดการ
+/**
+ * สร้าง confirmation dialog กลางพร้อมปุ่มยกเลิกและยืนยัน แล้วเพิ่มเข้า document
+ * @returns {void}
+ * มีผลข้างเคียงสร้างองค์ประกอบ DOM และติดตั้ง handlers ให้ปุ่ม
+ */
 function initializeConfirmationModal() {
   const backdrop = document.createElement('div');
   backdrop.id = 'confirm-action-modal';
@@ -1446,6 +1837,7 @@ function initializeConfirmationModal() {
   cancelButton.type = 'button';
   cancelButton.className = 'btn-clear';
   cancelButton.textContent = 'Cancel';
+  /** ปิดกล่องยืนยันโดยไม่เรียก pending action เมื่อผู้ใช้กดยกเลิก */
   cancelButton.addEventListener('click', function () {
     closeModalById('confirm-action-modal');
   });
@@ -1463,6 +1855,13 @@ function initializeConfirmationModal() {
 }
 
 // เปิดหน้าต่างยืนยันพร้อมกำหนดข้อความและฟังก์ชันที่จะทำงานเมื่อกดปุ่ม Confirm
+/**
+ * แสดง confirmation dialog ด้วยข้อความและเก็บ action ที่จะเรียกเมื่อยืนยัน
+ * @param {string} htmlMessage ข้อความ HTML สำหรับอธิบายการดำเนินการ
+ * @param {Function} onConfirm callback สำหรับดำเนินการต่อหลังการยืนยัน
+ * @returns {void}
+ * มีผลข้างเคียงเขียนข้อความ dialog เก็บ callback ส่วนกลาง และเปิด modal
+ */
 function openConfirmModal(htmlMessage, onConfirm) {
   const msgEl = document.getElementById('confirm-modal-message');
   if (msgEl) msgEl.innerHTML = htmlMessage;
@@ -1471,6 +1870,11 @@ function openConfirmModal(htmlMessage, onConfirm) {
 }
 
 // ประมวลผลคำสั่งที่รออยู่หลังจากผู้ใช้กดปุ่ม Confirm
+/**
+ * ปิด dialog และเรียก callback ที่ค้างอยู่เพียงครั้งเดียว
+ * @returns {void}
+ * มีผลข้างเคียงปิด modal ล้าง pendingConfirmCallback แล้วเรียก action
+ */
 function executeConfirmedAction() {
   closeModalById('confirm-action-modal');
   if (typeof pendingConfirmCallback === 'function') {
@@ -1483,6 +1887,7 @@ function executeConfirmedAction() {
 // ============================================================================
 // 10. INITIALIZATION ON DOM CONTENT LOADED (เริ่มต้นระบบเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์)
 // ============================================================================
+/** เริ่มส่วนประกอบร่วมและตัวจัดรูปแบบฟอร์มเมื่อ DOM ของแต่ละหน้าโหลดครบ */
 document.addEventListener('DOMContentLoaded', function () {
   // สร้าง Confirmation Modal และเติมตัวเลือกส่วนกลางลงในฟอร์มก่อนแปลงเป็น Custom Select
   initializeConfirmationModal();

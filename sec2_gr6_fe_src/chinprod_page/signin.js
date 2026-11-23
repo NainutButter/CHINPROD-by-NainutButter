@@ -5,6 +5,7 @@
    Front-end Demo
 ================================== */
 
+/** เตรียมฟอร์มเข้าสู่ระบบ การตรวจข้อมูล และ popup เมื่อ DOM โหลดเสร็จ */
 document.addEventListener("DOMContentLoaded", function () {
 
     // =========================
@@ -26,6 +27,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // =========================
     // 2. SHOW / HIDE PASSWORD
     // =========================
+    /** สลับการมองเห็นรหัสผ่านและอัปเดตไอคอน/ค่า accessibility ของปุ่ม */
     togglePassword.addEventListener("click", function () {
 
         const isHidden = passwordInput.type === "password";
@@ -50,6 +52,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // 3. VALIDATION FUNCTIONS
     // =========================
 
+    /**
+     * ตรวจรูปแบบอีเมลและคืนข้อความผิดพลาดที่เหมาะกับค่าที่ผู้ใช้ป้อน
+     * @param {string} value ค่าอีเมลจากช่องกรอก
+     * @returns {string|null} ข้อความแจ้งปัญหา หรือ null เมื่อค่าผ่านเงื่อนไข
+     */
     function validateEmail(value) {
         const email = value.trim();
         if (email === "") {
@@ -64,6 +71,11 @@ document.addEventListener("DOMContentLoaded", function () {
         return null;
     }
 
+    /**
+     * ตรวจว่าผู้ใช้กรอกรหัสผ่านแล้วหรือไม่ โดยไม่เปิดเผยหรือแก้ไขค่ารหัสผ่าน
+     * @param {string} value ค่ารหัสผ่านจากช่องกรอก
+     * @returns {string|null} ข้อความแจ้งเมื่อว่าง หรือ null เมื่อมีค่า
+     */
     function validatePassword(value) {
 
         if (value === "") {
@@ -86,6 +98,12 @@ document.addEventListener("DOMContentLoaded", function () {
             validate: validatePassword
         }
     ];
+    /**
+     * ตรวจข้อมูลของฟิลด์หนึ่งรายการและอัปเดตสถานะ Bootstrap กับข้อความกำกับ
+     * @param {object} field คอนฟิกที่มี input, validate และ feedbackId
+     * @returns {boolean} true เมื่อผ่าน validation, false เมื่อไม่ผ่าน
+     * มีผลข้างเคียงสลับคลาส validation และอัปเดตข้อความ feedback ใน DOM
+     */
     function validateField(field) {
         const error = field.validate(field.input.value);
         const isValid = error === null;
@@ -105,10 +123,13 @@ document.addEventListener("DOMContentLoaded", function () {
     // =========================
     // 5. VALIDATE ON BLUR / INPUT
     // =========================
+    /** ผูกการตรวจเมื่อออกจากช่องและการตรวจซ้ำขณะพิมพ์ในแต่ละฟิลด์ */
     validationFields.forEach(function (field) {
+        /** ตรวจค่าฟิลด์เมื่อผู้ใช้ออกจากช่องกรอก */
         field.input.addEventListener("blur", function () {
             validateField(field);
         });
+        /** ตรวจซ้ำเฉพาะฟิลด์ที่เคยแสดงสถานะแล้ว และล้างข้อความสถานะหน้า */
         field.input.addEventListener("input", function () {
             if (
                 field.input.classList.contains("is-valid") ||
@@ -123,6 +144,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // 6. SUCCESS POPUP
     // =========================
 
+    /**
+     * แสดง popup ยืนยันการเข้าสู่ระบบและย้ายโฟกัสไปยังปุ่มใน popup
+     * @returns {void}
+     * มีผลข้างเคียงเปิด overlay ป้องกันการเลื่อนพื้นหลัง และย้ายโฟกัส
+     */
     function showSuccessPopup() {
 
         // Open popup
@@ -136,6 +162,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Redirect to Home
+    /** ปิด popup คืนการเลื่อนหน้า แล้วนำผู้ใช้ไปหน้าแรก */
     successButton.addEventListener("click", function () {
 
         successOverlay.hidden = true;
@@ -148,6 +175,12 @@ document.addEventListener("DOMContentLoaded", function () {
     // 7. SIGN IN FORM SUBMISSION
     // =========================
 
+    /**
+     * ตรวจข้อมูลฟอร์มและส่ง credentials ไปยัง API ก่อนแสดงผลสำเร็จหรือ error
+     * @param {SubmitEvent} event เหตุการณ์ submit ของฟอร์ม
+     * @returns {Promise<void>}
+     * มีผลข้างเคียงยกเลิกการ reload, อัปเดตข้อความ/โฟกัส และปิดปุ่มระหว่างส่งคำขอ
+     */
     signinForm.addEventListener("submit", async function (event) {
 
         // Prevent page reload
@@ -157,6 +190,7 @@ document.addEventListener("DOMContentLoaded", function () {
         let firstInvalid = null;
 
         // Validate Email and Password
+        /** ตรวจทุกฟิลด์และจดจำช่องแรกที่ไม่ผ่านเพื่อย้ายโฟกัสในภายหลัง */
         validationFields.forEach(function (field) {
 
             const valid = validateField(field);

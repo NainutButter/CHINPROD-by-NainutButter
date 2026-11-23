@@ -4,6 +4,10 @@ const { parseBoundedInteger } = require('../catalog/catalog.service');
 
 const SHIPPING_FEE = 100;
 
+/**
+ * ตรวจข้อความส่วนประกอบที่อยู่และตัดช่องว่างหัวท้าย
+ * รับ value, ชื่อฟิลด์ และ maxLength; คืนข้อความที่ผ่านการตรวจหรือโยน AppError
+ */
 function requiredAddressText(value, field, maxLength) {
   if (typeof value !== 'string' || !value.trim() || value.trim().length > maxLength) {
     throw new AppError(400, 'VALIDATION_ERROR', `${field} is required and must not exceed ${maxLength} characters.`);
@@ -11,6 +15,10 @@ function requiredAddressText(value, field, maxLength) {
   return value.trim();
 }
 
+/**
+ * รวมรายการสินค้าซ้ำและตรวจจำนวนบรรทัด ปริมาณ และรหัสสินค้า
+ * รับ items จากคำขอ; คืนอาร์เรย์ productId/quantity ที่รวมแล้ว หรือโยน AppError
+ */
 function normalizeItems(items) {
   if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Choose between 1 and 50 product lines.');
@@ -27,9 +35,16 @@ function normalizeItems(items) {
       throw new AppError(400, 'VALIDATION_ERROR', 'A product quantity cannot exceed 100.');
     }
   }
-  return [...quantities].map(([productId, quantity]) => ({ productId, quantity }));
+  return [...quantities].map(
+    /** แปลงคู่ productId/quantity จาก Map เป็น object สำหรับบันทึกคำสั่งซื้อ */
+    ([productId, quantity]) => ({ productId, quantity })
+  );
 }
 
+/**
+ * ตรวจและจัดรูปที่อยู่จัดส่งจากข้อมูล checkout
+ * รับ input; คืนส่วนที่อยู่ที่ normalize แล้ว พร้อม country และ formatted string
+ */
 function addressParts(input) {
   const houseNumber = requiredAddressText(input.houseNumber, 'House number', 20);
   const street = requiredAddressText(input.street, 'Street address', 100);
@@ -53,6 +68,11 @@ function addressParts(input) {
   };
 }
 
+/**
+ * สร้างคำสั่งซื้อ รายละเอียดสินค้า ที่อยู่ และรายการชำระเงินใน transaction เดียว
+ * รับ pool, memberId และข้อมูลคำสั่งซื้อ; คืน Promise ของสรุป order รวม subtotal/ยอดรวม
+ * ล็อกสินค้า ตรวจราคาใหม่ และเขียนหลายตาราง; rollback เมื่อเกิดข้อผิดพลาด
+ */
 async function createOrder(pool, memberId, input) {
   const items = normalizeItems(input.items);
   const address = addressParts(input.shippingAddress || {});
@@ -65,18 +85,27 @@ async function createOrder(pool, memberId, input) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
-    const placeholders = items.map(() => '?').join(', ');
+    const placeholders = items.map(
+      /** สร้าง SQL placeholder หนึ่งตัวต่อสินค้าหนึ่งรายการในเงื่อนไข IN */
+      () => '?'
+    ).join(', ');
     const [productRows] = await connection.execute(
       `SELECT Product_ID, Product_name, Price
          FROM Product
         WHERE Product_ID IN (${placeholders})
         FOR UPDATE`,
-      items.map((item) => item.productId)
+      items.map(
+        /** เลือกรหัสสินค้าของแต่ละรายการเป็น prepared values สำหรับเงื่อนไข IN */
+        (item) => item.productId
+      )
     );
     if (productRows.length !== items.length) {
       throw new AppError(400, 'PRODUCT_UNAVAILABLE', 'One or more products are no longer available.');
     }
-    const productsById = new Map(productRows.map((product) => [product.Product_ID, product]));
+    const productsById = new Map(productRows.map(
+      /** สร้างคู่รหัสกับแถวสินค้าเพื่อ lookup ราคาโดยไม่ค้นซ้ำ */
+      (product) => [product.Product_ID, product]
+    ));
     let subtotalCents = 0;
     for (const item of items) {
       const product = productsById.get(item.productId);
@@ -139,6 +168,11 @@ async function createOrder(pool, memberId, input) {
   }
 }
 
+/**
+ * อ่านประวัติคำสั่งซื้อของสมาชิกและจัดรูปสถานะ/ยอดเงินสำหรับ API
+ * รับ pool และ memberId; คืน Promise ของอาร์เรย์คำสั่งซื้อ
+ * query รวมยอดจากรายละเอียดและแปลงแต่ละแถวเป็นโครงสร้าง response
+ */
 async function listMemberOrders(pool, memberId) {
   const [rows] = await pool.execute(
     `SELECT o.Order_ID, o.Order_Date, o.Status, o.Shipping_Address, o.Shipping_Fee,
@@ -153,7 +187,12 @@ async function listMemberOrders(pool, memberId) {
       ORDER BY o.Order_Date DESC`,
     [memberId]
   );
-  return rows.map((row) => {
+  return rows.map(
+    /**
+     * แปลงแถวสรุปคำสั่งซื้อจาก SQL เป็นโครงสร้าง API พร้อมยอดรวมและสถานะ
+     * รับ row ที่มี order, payment และ subtotal; คืน object สำหรับรายการประวัติหนึ่งรายการ
+     */
+    (row) => {
     const subtotal = Number(row.Subtotal);
     const shippingFee = Number(row.Shipping_Fee);
     return {
@@ -170,7 +209,8 @@ async function listMemberOrders(pool, memberId) {
       shippingFee,
       total: subtotal + shippingFee
     };
-  });
+    }
+  );
 }
 
 module.exports = { createOrder, listMemberOrders, normalizeItems, addressParts };

@@ -37,6 +37,7 @@ const successButton = document.getElementById("success-button");
 // 2. SHOW / HIDE PASSWORD
 // =====================================
 
+/** สลับการมองเห็นรหัสผ่านและปรับไอคอนกับค่า accessibility ของปุ่ม */
 togglePassword.addEventListener("click", function () {
 
     // Check whether password is hidden
@@ -66,6 +67,11 @@ togglePassword.addEventListener("click", function () {
 // =====================================
 
 // Validate Username: 4-50 characters
+/**
+ * ตรวจชื่อผู้ใช้ว่ามีค่าและตรงรูปแบบตัวอักษร/ความยาวที่ระบบยอมรับ
+ * @param {string} value ค่าชื่อผู้ใช้
+ * @returns {string|null} ข้อความแจ้งข้อผิดพลาด หรือ null เมื่อผ่าน
+ */
 function validateUsername(value) {
     const username = value.trim();
     if (username === "") {
@@ -77,6 +83,12 @@ function validateUsername(value) {
     return null;
 }
 // Validate First Name and Last Name
+/**
+ * ตรวจชื่อหรือนามสกุลว่ามีค่าและไม่เกินความยาวที่กำหนด
+ * @param {string} value ค่าชื่อที่ต้องตรวจ
+ * @param {string} fieldName ชื่อฟิลด์สำหรับประกอบข้อความแจ้งเตือน
+ * @returns {string|null} ข้อความแจ้งข้อผิดพลาด หรือ null เมื่อผ่าน
+ */
 function validateName(value, fieldName) {
     const name = value.trim();
     if (name === "") {
@@ -89,6 +101,11 @@ function validateName(value, fieldName) {
 }
 
 // Validate Email
+/**
+ * ตรวจว่าอีเมลไม่ว่าง มีรูปแบบพื้นฐานถูกต้อง และอยู่ในขอบเขตความยาว/อักขระ
+ * @param {string} value ค่าอีเมลจากฟอร์ม
+ * @returns {string|null} ข้อความแจ้งข้อผิดพลาด หรือ null เมื่อผ่าน
+ */
 function validateEmail(value) {
     const email = value.trim();
     if (email === "") {
@@ -105,6 +122,11 @@ function validateEmail(value) {
     return null;
 }
 // Validate Thai mobile phone number
+/**
+ * ตรวจหมายเลขโทรศัพท์มือถือไทยหลังตัดขีดและช่องว่างที่ผู้ใช้ใส่
+ * @param {string} value หมายเลขโทรศัพท์จากฟอร์ม
+ * @returns {string|null} ข้อความแจ้งข้อผิดพลาด หรือ null เมื่อผ่าน
+ */
 function validatePhone(value) {
 
     const phone = value.trim();
@@ -125,6 +147,11 @@ function validatePhone(value) {
 }
 
 // Validate Password
+/**
+ * ตรวจความยาวและชนิดอักขระขั้นต่ำของรหัสผ่าน รวมถึงขนาด UTF-8 สูงสุด
+ * @param {string} value รหัสผ่านที่ผู้ใช้กรอก
+ * @returns {string|null} ข้อความแจ้งเงื่อนไขที่ไม่ผ่าน หรือ null เมื่อผ่านทั้งหมด
+ */
 function validatePassword(value) {
     if (value === "") {
         return "Please enter your password.";
@@ -159,11 +186,13 @@ const validationFields = [
     {
         input: firstnameInput,
         feedbackId: "firstname-feedback",
+        /** ตรวจชื่อด้วยกฎเดียวกับนามสกุล โดยระบุชื่อฟิลด์ในข้อความผิดพลาด */
         validate: value => validateName(value, "first name")
     },
     {
         input: lastnameInput,
         feedbackId: "lastname-feedback",
+        /** ตรวจนามสกุลด้วยกฎความยาวเดียวกับชื่อ */
         validate: value => validateName(value, "last name")
     },
     {
@@ -183,6 +212,12 @@ const validationFields = [
     }
 ];
 // Validate an individual field
+/**
+ * ตรวจฟิลด์ที่ระบุและซิงก์คลาส/ข้อความ/aria-invalid กับผล validation
+ * @param {object} field คอนฟิกฟิลด์ที่มี input, validate และ feedbackId
+ * @returns {boolean} true เมื่อค่าผ่าน validation มิฉะนั้น false
+ * มีผลข้างเคียงแก้คลาส CSS, aria-invalid และข้อความ feedback ใน DOM
+ */
 function validateField(field) {
     const error = field.validate(field.input.value);
     const isValid = error === null;
@@ -206,12 +241,15 @@ function validateField(field) {
 // =====================================
 // 5. VALIDATE ON BLUR / INPUT
 // =====================================
+/** ผูกการตรวจเมื่อ blur และการตรวจซ้ำระหว่างแก้ค่าของทุกฟิลด์ */
 validationFields.forEach(function (field) {
     // Validate when user leaves the input
+    /** ตรวจฟิลด์เมื่อผู้ใช้ออกจากช่องกรอก */
     field.input.addEventListener("blur", function () {
         validateField(field);
     });
     // Revalidate while correcting an input
+    /** อัปเดต validation เฉพาะเมื่อฟิลด์เคยถูกตรวจแล้ว พร้อมล้างข้อความสถานะ */
     field.input.addEventListener("input", function () {
         if (
             field.input.classList.contains("is-valid") ||
@@ -225,6 +263,11 @@ validationFields.forEach(function (field) {
 // =====================================
 // 6. PREPARE REGISTRATION DATA
 // =====================================
+/**
+ * อ่านค่าฟอร์มลงทะเบียนและคืน object ที่ตัดช่องว่างรอบข้อความแล้ว
+ * @returns {{username: string, firstname: string, lastname: string, email: string, phone: string, password: string}} ข้อมูลสำหรับส่งลงทะเบียน
+ * ไม่มีผลข้างเคียงนอกจากอ่านค่าจาก input
+ */
 function getSignupData() {
     return {
         username: usernameInput.value.trim(),
@@ -240,6 +283,11 @@ function getSignupData() {
  // 8. SUCCESS POPUP
  // =====================================
 
+/**
+ * แสดง popup ยืนยันการลงทะเบียน ป้องกันการเลื่อนพื้นหลัง และโฟกัสปุ่มหลัก
+ * @returns {void}
+ * มีผลข้างเคียงแก้ข้อความ/คลาส popup และย้ายโฟกัส
+ */
 function showSuccessPopup() {
     successTitle.textContent =
         "Registration Complete!";
@@ -252,6 +300,7 @@ function showSuccessPopup() {
 }
 
 // Redirect to Sign In page
+/** ปิด popup คืนการเลื่อนหน้า และนำผู้ใช้ไปยังหน้าเข้าสู่ระบบ */
 successButton.addEventListener("click", function () {
     // Hide popup
     successOverlay.classList.add("hidden");
@@ -264,6 +313,12 @@ successButton.addEventListener("click", function () {
 // =====================================
 // 9. SIGN UP FORM SUBMISSION
 // =====================================
+/**
+ * ตรวจฟิลด์ลงทะเบียนและส่งข้อมูลไปยัง API จากนั้นแสดงผลสำเร็จหรือข้อผิดพลาด
+ * @param {SubmitEvent} event เหตุการณ์ submit ของฟอร์ม
+ * @returns {Promise<void>}
+ * มีผลข้างเคียงป้องกัน page reload, แสดง validation, ปิดปุ่มระหว่างส่ง และอัปเดตข้อความสถานะ
+ */
 signupForm.addEventListener("submit", async function (event) {
     // Prevent page reload
     event.preventDefault();
@@ -271,6 +326,7 @@ signupForm.addEventListener("submit", async function (event) {
     let firstInvalid = null;
 
     // Validate all input fields
+    /** ตรวจทุกฟิลด์และบันทึก input แรกที่ไม่ผ่านเพื่อโฟกัสเมื่อหยุดส่ง */
     validationFields.forEach(function (field) {
 
         const valid = validateField(field);

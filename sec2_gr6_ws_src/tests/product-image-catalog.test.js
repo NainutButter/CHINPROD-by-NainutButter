@@ -8,7 +8,12 @@ const imageCatalog = require('../src/modules/catalog/product-image-catalog.json'
 
 const publicDirectory = path.resolve(__dirname, '..', '..', 'sec2_gr6_fe_src');
 
-test('product image catalog selects all views for the matching material variant', () => {
+test('product image catalog selects all views for the matching material variant',
+  /**
+   * ตรวจว่าการจับคู่หมวดหมู่ ชื่อ และวัสดุเลือก gallery ของสีเงินครบทุกภาพ
+   * ไม่มีพารามิเตอร์; อ่านไฟล์จริงใน frontend และตรวจว่า path ทุกภาพมีอยู่
+   */
+  () => {
   const gallery = resolveProductGallery({
     category: 'Bracelets',
     code: 'YN-S-B1-DL',
@@ -23,7 +28,12 @@ test('product image catalog selects all views for the matching material variant'
   }
 });
 
-test('every source variant maps to its complete set of existing image files', () => {
+test('every source variant maps to its complete set of existing image files',
+  /**
+   * วนตรวจทุก variant ใน catalog ว่าได้ path รูปชุดเดิมและไฟล์จริงมี signature ถูกชนิด
+   * ไม่มีพารามิเตอร์; อ่าน catalog และ byte ของไฟล์เพื่อทำ assertions
+   */
+  () => {
   for (const entry of imageCatalog) {
     const gallery = resolveProductGallery({
       category: entry.category,
@@ -44,7 +54,12 @@ test('every source variant maps to its complete set of existing image files', ()
   }
 });
 
-test('catalog API product mapping uses the source gallery and leaves unmatched products unchanged', () => {
+test('catalog API product mapping uses the source gallery and leaves unmatched products unchanged',
+  /**
+   * ตรวจ mapper ว่าใช้ gallery ของ variant ที่รู้จักและคงภาพฐานข้อมูลไว้เมื่อจับคู่ไม่ได้
+   * ไม่มีพารามิเตอร์; สร้างแถวจำลองสองกรณีและเปรียบเทียบฟิลด์ผลลัพธ์
+   */
+  () => {
   const row = {
     Product_ID: 12,
     Product_Code: 'PE-G-E2-PL',

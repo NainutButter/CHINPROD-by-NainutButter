@@ -11,6 +11,10 @@ const CATEGORY_IDS = new Map([
   ['bracelets', 3]
 ]);
 
+/**
+ * อ่านค่าของเซลล์ Excel แล้วคืนข้อความที่ตัดช่องว่างและรองรับ rich text
+ * รับ row และหมายเลข column; คืนข้อความว่างเมื่อไม่มีค่า
+ */
 function cellText(row, column) {
   const cell = row.getCell(column);
   const value = cell.value;
@@ -19,6 +23,11 @@ function cellText(row, column) {
   return String(value).trim();
 }
 
+/**
+ * แปลงแถว worksheet เป็นข้อมูลสินค้าสำหรับนำเข้า
+ * รับ row และ rowNumber; คืน object สินค้าที่ตรวจสอบแล้ว หรือ null เมื่อไม่มีชื่อสินค้า
+ * อ่านหลายเซลล์และโยน Error เมื่อค่าหรือความยาวเกินข้อกำหนดของฐานข้อมูล
+ */
 function mapProduct(row, rowNumber) {
   const name = cellText(row, 2);
   if (!name) return null;
@@ -56,6 +65,11 @@ function mapProduct(row, rowNumber) {
   };
 }
 
+/**
+ * โหลดสินค้าใน worksheet แรกจากไฟล์ Excel
+ * รับ workbookPath; คืน Promise ของอาร์เรย์สินค้าโดยแนบเลขแถวต้นทาง
+ * อ่านไฟล์จากดิสก์และโยน Error หากไม่มี worksheet หรือไม่มีแถวสินค้าที่ใช้ได้
+ */
 async function loadProducts(workbookPath) {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(workbookPath);
@@ -63,17 +77,28 @@ async function loadProducts(workbookPath) {
   if (!worksheet) throw new Error('The workbook does not contain a worksheet.');
 
   const products = [];
-  worksheet.eachRow((row, rowNumber) => {
+  worksheet.eachRow(
+    /**
+     * ตรวจแต่ละแถวที่ไม่ใช่หัวตารางและเก็บข้อมูลสินค้าที่แปลงได้
+     * รับ row และ rowNumber จาก ExcelJS; เพิ่มสินค้าเข้าอาร์เรย์ products เมื่อมีข้อมูล
+     */
+    (row, rowNumber) => {
     if (rowNumber > 1) {
       const product = mapProduct(row, rowNumber);
       if (product) products.push({ ...product, sourceRow: rowNumber });
     }
-  });
+    }
+  );
   if (products.length === 0) throw new Error('The first worksheet contains no product rows.');
 
   return products;
 }
 
+/**
+ * นำเข้าหรือปรับปรุงสินค้าในฐานข้อมูลโดยอ้างอิงเลขแถวจาก workbook
+ * รับ workbookPath ที่ไม่บังคับ; คืน Promise เมื่อ transaction เสร็จ
+ * อ่านไฟล์ Excel, เขียน Product/import tracking ใน transaction และปิด connection/pool เสมอ
+ */
 async function importProducts(workbookPath = path.resolve(__dirname, '..', '..', '..', 'web241-products.xlsx')) {
   const config = loadConfig(process.env);
   const products = await loadProducts(workbookPath);
@@ -149,10 +174,16 @@ async function importProducts(workbookPath = path.resolve(__dirname, '..', '..',
 
 if (require.main === module) {
   importProducts(process.argv[2])
-    .catch((error) => {
+    .catch(
+      /**
+       * รายงานเหตุขัดข้องในการนำเข้าสินค้าและกำหนด exit code สำหรับ shell
+       * รับ error ที่ reject จาก importProducts; พิมพ์ข้อความและตั้ง process.exitCode เป็น 1
+       */
+      (error) => {
       console.error('Product import failed:', error.message);
       process.exitCode = 1;
-    });
+      }
+    );
 }
 
 module.exports = { cellText, importProducts, loadProducts, mapProduct };

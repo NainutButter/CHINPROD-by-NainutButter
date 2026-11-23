@@ -5,6 +5,11 @@ const crypto = require('node:crypto');
 const mysql = require('mysql2/promise');
 const { loadConfig } = require('../src/config');
 
+/**
+ * ทดสอบเส้นทางสมัครสมาชิก/เข้าสู่ระบบ/session/logout กับ backend และ MySQL local
+ * ไม่รับพารามิเตอร์; คืน Promise เมื่อ assertions ผ่าน
+ * ส่ง HTTP requests สร้างข้อมูลทดสอบ และลบสมาชิกที่สร้างพร้อมปิด pool ใน finally
+ */
 async function smokeTest() {
   const config = loadConfig(process.env);
   if (config.environment !== 'development' || config.database.database !== 'chinprod_dev') {
@@ -112,7 +117,13 @@ async function smokeTest() {
   }
 }
 
-smokeTest().catch((error) => {
+smokeTest().catch(
+  /**
+   * แสดงผลเมื่อ smoke test ไม่ผ่านและกำหนดสถานะ process เป็นล้มเหลว
+   * รับ error จาก smokeTest; พิมพ์รายละเอียดและตั้ง exitCode เป็น 1
+   */
+  (error) => {
   console.error('Local Auth smoke test failed:', error);
   process.exitCode = 1;
-});
+  }
+);

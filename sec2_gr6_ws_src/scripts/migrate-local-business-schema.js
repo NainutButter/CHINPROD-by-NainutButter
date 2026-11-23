@@ -4,6 +4,11 @@ const path = require('path');
 const mysql = require('mysql2/promise');
 const { loadConfig } = require('../src/config');
 
+/**
+ * ใช้ schema ส่วนธุรกิจจากไฟล์ SQL เพื่อ migrate ฐานข้อมูล local ที่กำหนดไว้เท่านั้น
+ * ไม่รับพารามิเตอร์; คืน Promise หลังรัน SQL และปิด connection
+ * อ่าน credential/schema จากดิสก์และปฏิเสธ environment หรือปลายทางที่ไม่ใช่ dev เฉพาะ
+ */
 async function migrateLocalBusinessSchema() {
   const config = loadConfig(process.env);
   if (config.environment === 'production' || config.database.host !== '127.0.0.1'
@@ -19,13 +24,22 @@ async function migrateLocalBusinessSchema() {
   const credentials = Object.fromEntries(
     fs.readFileSync(credentialsPath, 'utf8')
       .split(/\r?\n/)
-      .map((line) => {
+      .map(
+        /**
+         * แยกบรรทัด credential เป็นคู่ชื่อ/ค่าโดยแบ่งที่เครื่องหมาย colon แรก
+         * รับข้อความหนึ่งบรรทัด; คืนคู่ key/value หรือคู่ค่าว่างเมื่อรูปแบบไม่ครบ
+         */
+        (line) => {
         const separator = line.indexOf(':');
         return separator < 0
           ? ['', '']
           : [line.slice(0, separator).trim().toLowerCase(), line.slice(separator + 1).trim()];
-      })
-      .filter(([key]) => key)
+        }
+      )
+      .filter(
+        /** ตัดรายการที่ไม่มีชื่อ credential เพื่อไม่ใส่ข้อมูลว่างใน object */
+        ([key]) => key
+      )
   );
   if (!credentials.user || !credentials.password) {
     throw new Error('The local MySQL administrator credentials file is incomplete.');
@@ -60,10 +74,16 @@ async function migrateLocalBusinessSchema() {
 }
 
 if (require.main === module) {
-  migrateLocalBusinessSchema().catch((error) => {
+  migrateLocalBusinessSchema().catch(
+    /**
+     * แสดงสาเหตุเมื่อ local schema migration ล้มเหลวและส่งสถานะผิดพลาดกลับ shell
+     * รับ error จาก Promise; พิมพ์ข้อความและตั้ง exit code เป็น 1
+     */
+    (error) => {
     console.error('Local business schema migration failed:', error.message);
     process.exitCode = 1;
-  });
+    }
+  );
 }
 
 module.exports = { migrateLocalBusinessSchema };

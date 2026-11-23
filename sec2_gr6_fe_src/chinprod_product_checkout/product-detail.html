@@ -50,6 +50,10 @@
                     designed to make a statement.
                 </p>
                 <div class="color-selector" id="productColorSelector" role="group" aria-label="Available colors"></div>
+                <div class="size-selector-block" id="productSizeSelectorBlock" hidden>
+                    <span class="size-selector-label">SIZE</span>
+                    <div class="size-selector" id="productSizeSelector" role="group" aria-label="Available sizes"></div>
+                </div>
                 <p class="color-selector-status" id="productColorSelectorStatus" role="status" hidden></p>
                 <div class="product-gallery-thumbnails" id="productGalleryThumbnails" aria-label="Product photos"></div>
             </div>
@@ -157,6 +161,7 @@
     <script src="/api-client.js"></script>
     <script src="/cart-store.js"></script>
     <script src="/cart-drawer.js"></script>
+    <script src="/catalog-product-variants.js"></script>
     <script src="product-detail.js"></script>
 </body>
 </html>

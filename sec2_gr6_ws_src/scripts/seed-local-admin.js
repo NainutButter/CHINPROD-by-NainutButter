@@ -5,6 +5,11 @@ const crypto = require('node:crypto');
 const { loadConfig } = require('../src/config');
 const { createPool } = require('../src/db/pool');
 
+/**
+ * สร้างบัญชีเจ้าของการลงทะเบียนสำหรับฐานข้อมูล chinprod_dev ที่แยกไว้
+ * ไม่รับพารามิเตอร์; คืน Promise หลังตรวจ/สร้างบัญชีและปิด pool
+ * ปฏิเสธฐานข้อมูลอื่นหรือมีบัญชีเดิมที่ไม่ตรงเงื่อนไข และ hash รหัสผ่านสุ่มก่อนบันทึก
+ */
 async function seedLocalAdmin() {
   const config = loadConfig(process.env);
   if (config.environment !== 'development' || config.database.database !== 'chinprod_dev') {
@@ -51,7 +56,13 @@ async function seedLocalAdmin() {
   }
 }
 
-seedLocalAdmin().catch((error) => {
+seedLocalAdmin().catch(
+  /**
+   * รายงานข้อผิดพลาดของการ seed local Auth และทำให้ process ออกด้วยสถานะล้มเหลว
+   * รับ error จาก Promise ของ seedLocalAdmin; พิมพ์รายละเอียดและตั้ง exitCode เป็น 1
+   */
+  (error) => {
   console.error('Local Auth seed failed:', error);
   process.exitCode = 1;
-});
+  }
+);

@@ -4,6 +4,10 @@ const { toPublicMember } = require('./auth.mapper');
 
 const BCRYPT_MAX_BYTES = 72;
 
+/**
+ * ตรวจรูปแบบและข้อกำหนดของข้อมูลสมัครสมาชิก พร้อมคืนค่าที่ normalize แล้ว
+ * รับ input จากคำขอ; คืนฟิลด์สมาชิกที่ผ่านการตรวจ หรือโยน AppError สำหรับข้อมูลไม่ถูกต้อง
+ */
 function validateRegistrationInput(input) {
   const username = requiredText(input.username, 'username', 50);
   const firstname = requiredText(input.firstname, 'first name', 50);
@@ -27,6 +31,10 @@ function validateRegistrationInput(input) {
   return { username, firstname, lastname, email, phone, password };
 }
 
+/**
+ * ตรวจข้อความที่จำเป็น ตัดช่องว่าง และจำกัดความยาว
+ * รับ value, ชื่อ field และ maxLength; คืนข้อความที่ผ่านการตรวจหรือโยน AppError
+ */
 function requiredText(value, field, maxLength) {
   if (typeof value !== 'string' || value.trim() === '') {
     throw new AppError(400, 'VALIDATION_ERROR', `Please enter your ${field}.`);
@@ -38,6 +46,10 @@ function requiredText(value, field, maxLength) {
   return trimmed;
 }
 
+/**
+ * ตรวจความยาวและองค์ประกอบขั้นต่ำของรหัสผ่านที่ใช้สมัครสมาชิก
+ * รับ password; ไม่มีค่ากลับเมื่อผ่าน และโยน AppError เมื่อไม่ผ่านข้อกำหนด bcrypt
+ */
 function validatePassword(password) {
   if (password.length < 8) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Password must be at least 8 characters.');
@@ -50,6 +62,11 @@ function validatePassword(password) {
   }
 }
 
+/**
+ * ลงทะเบียนสมาชิกใหม่และคืนข้อมูลสมาชิกที่ไม่เปิดเผย credential
+ * รับ pool, input และรหัสบัญชีผู้ดูแลเริ่มต้น; คืน Promise ของข้อมูลสมาชิกที่สร้าง
+ * ตรวจข้อมูลและความซ้ำซ้อน, hash รหัสผ่าน, อ่าน/เขียนฐานข้อมูล และแปลง duplicate key เป็น AppError
+ */
 async function registerMember(pool, input, defaultAdminAccountId) {
   const registration = validateRegistrationInput(input);
   const [existingMembers] = await pool.execute(
@@ -107,6 +124,11 @@ async function registerMember(pool, input, defaultAdminAccountId) {
   }
 }
 
+/**
+ * ยืนยันอีเมลและรหัสผ่านของสมาชิกที่ยัง active
+ * รับ pool, email และ password; คืน Promise ของข้อมูลสมาชิกสาธารณะหรือโยน AppError
+ * อ่านบัญชีจากฐานข้อมูลและตรวจ hash ด้วย bcrypt โดยไม่คืนข้อมูลรหัสผ่าน
+ */
 async function authenticateMember(pool, email, password) {
   if (typeof email !== 'string' || email.trim() === '' || typeof password !== 'string' || password === '') {
     throw new AppError(400, 'VALIDATION_ERROR', 'Email and password are required.');

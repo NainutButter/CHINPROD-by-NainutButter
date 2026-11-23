@@ -4,6 +4,10 @@ const bcrypt = require('bcryptjs');
 const { loadConfig } = require('../src/config');
 const { createPool } = require('../src/db/pool');
 
+/**
+ * อ่าน environment variable ที่จำเป็นและปฏิเสธค่า placeholder
+ * รับชื่อ name; คืนค่าที่ตัดช่องว่างหรือโยน Error เมื่อไม่มีค่าที่ใช้ได้
+ */
 function requiredValue(name) {
   const value = process.env[name];
   if (typeof value !== 'string' || value.trim() === '' || value.startsWith('replace-this-')) {
@@ -12,6 +16,11 @@ function requiredValue(name) {
   return value.trim();
 }
 
+/**
+ * สร้างบัญชีผู้ดูแลเริ่มต้นสำหรับ production Docker หากยังไม่มีบัญชีดังกล่าว
+ * ไม่รับพารามิเตอร์; คืน Promise เมื่อ seed เสร็จหรือบัญชีเดิม active อยู่แล้ว
+ * ตรวจ environment, hash รหัสผ่าน และเขียนบัญชี/โปรไฟล์ใน transaction ก่อนปิด pool
+ */
 async function seedDockerAdmin() {
   const config = loadConfig(process.env);
   if (config.environment !== 'production' || config.database.database !== 'chinprod') {
@@ -76,10 +85,16 @@ async function seedDockerAdmin() {
 }
 
 if (require.main === module) {
-  seedDockerAdmin().catch((error) => {
+  seedDockerAdmin().catch(
+    /**
+     * รายงานความล้มเหลวของการสร้าง Docker administrator และกำหนด exit status
+     * รับ error ที่ reject จาก seedDockerAdmin; พิมพ์ข้อความและตั้ง exitCode เป็น 1
+     */
+    (error) => {
     console.error('Docker administrator initialization failed:', error.message);
     process.exitCode = 1;
-  });
+    }
+  );
 }
 
 module.exports = { seedDockerAdmin };

@@ -1,3 +1,4 @@
+/** สร้างลอจิกแผงตะกร้าส่วนกลาง โดยรอ DOM พร้อมก่อนผูกการเปิด ปิด และจัดการรายการ */
 (function () {
   const cartTriggerSelector = [
     'a[aria-label="Shopping cart"]',
@@ -6,16 +7,28 @@
     'button[aria-label="Shopping bag"]'
   ].join(',');
 
+  /**
+   * Escape อักขระพิเศษเพื่อให้ข้อความสินค้าแสดงเป็นข้อความ ไม่ถูกตีความเป็น HTML
+   * @param {*} value ค่าที่ต้องนำไปแสดงใน markup
+   * @returns {string} ข้อความที่แทนอักขระ HTML สำคัญด้วย entities
+   */
   function escapeHtml(value) {
+    /** แปลงอักขระ HTML ทีละตัวก่อนนำค่ากลับไปประกอบ markup */
     return String(value).replace(/[&<>"']/g, (character) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[character]));
   }
 
+  /**
+   * จัดรูปแบบจำนวนเงินเป็นเงินบาทและแสดงทศนิยมสองตำแหน่ง
+   * @param {number|string} amount จำนวนเงินที่ต้องการแสดง
+   * @returns {string} ข้อความราคาในรูปแบบ ฿1,234.00
+   */
   function formatPrice(amount) {
     return `฿${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 
+  /** สร้างแผงตะกร้าและผูก event handler เมื่อโครงสร้างหน้าเว็บพร้อมใช้งาน */
   document.addEventListener('DOMContentLoaded', () => {
     if (!window.ChinprodCart) {
       console.error('Cart drawer requires cart-store.js.');
@@ -64,8 +77,16 @@
     const proceedButton = document.getElementById('proceedToCheckout');
     let returnFocusTarget = null;
 
+    /**
+     * คำนวณยอดชิ้นและอัปเดต badge กับ aria-expanded ของปุ่มเปิดตะกร้าทุกจุด
+     * @param {Array<object>} items รายการสินค้าในตะกร้าปัจจุบัน
+     * @returns {void}
+     * มีผลข้างเคียงสร้าง badge เมื่อยังไม่มี และแก้ข้อความ/สถานะ accessibility
+     */
     function updateBadges(items) {
+      /** รวมจำนวนชิ้น โดยไม่นับค่าจำนวนติดลบหรือค่าที่ไม่ใช่ตัวเลข */
       const quantity = items.reduce((total, item) => total + Math.max(0, Number(item.quantity) || 0), 0);
+      /** ปรับ badge และสถานะการเปิดให้กับ trigger แต่ละตัวในส่วนหัว */
       cartTriggers.forEach((trigger) => {
         let badge = trigger.querySelector('#cartItemCount, #cartCount, [data-cart-item-count]');
         if (!badge) {
@@ -81,6 +102,11 @@
       });
     }
 
+    /**
+     * อ่านตะกร้าใหม่ คำนวณยอดรวม และวาดรายการสินค้า/สถานะว่างในแผง
+     * @returns {void}
+     * มีผลข้างเคียงอัปเดตหลายส่วนของ DOM; หากอ่านข้อมูลไม่ได้จะแสดง error และปิดการ checkout
+     */
     function refresh() {
       let items;
       try {
@@ -96,7 +122,9 @@
         return;
       }
 
+      /** นับจำนวนชิ้นทั้งหมดเพื่อใช้กับหัวแผงและตรวจว่าตะกร้าว่างหรือไม่ */
       const quantity = items.reduce((total, item) => total + Math.max(0, Number(item.quantity) || 0), 0);
+      /** คำนวณยอดรวมจากราคาต่อชิ้นและจำนวนของแต่ละรายการ */
       const subtotal = items.reduce((total, item) => {
         return total + (Number(item.price) || 0) * (Number(item.quantity) || 0);
       }, 0);
@@ -113,6 +141,7 @@
         return;
       }
 
+      /** สร้าง markup ของสินค้าแต่ละชิ้น รวมตัวเลือกขนาด ปรับจำนวน และลบรายการ */
       drawerItems.innerHTML = items.map((item, index) => {
         const name = escapeHtml(item.name || 'Product');
         const material = escapeHtml(item.material || item.dimensions || 'Jewellery');
@@ -134,6 +163,7 @@
             <div class="cart-drawer-item-details">
               <h3>${name}</h3>
               <p>${material}</p>
+              ${item.sizeLabel ? `<p class="cart-drawer-item-size">Size: ${escapeHtml(item.sizeLabel)}</p>` : ''}
               <div class="cart-drawer-quantity" aria-label="Quantity">
                 <button type="button" data-cart-change="-1" data-index="${index}" aria-label="Decrease quantity of ${name}">−</button>
                 <span>${quantityInCart}</span>
@@ -147,6 +177,12 @@
       }).join('');
     }
 
+    /**
+     * เปิดแผงตะกร้า บันทึกจุดคืนโฟกัส รีเฟรชข้อมูล และย้ายโฟกัสเข้าแผง
+     * @param {HTMLElement} [trigger=document.activeElement] องค์ประกอบที่จะคืนโฟกัสเมื่อปิด
+     * @returns {void}
+     * มีผลข้างเคียงเปลี่ยนคลาส/การมองเห็นของหน้า และปรับ aria-expanded ของปุ่มเปิด
+     */
     function open(trigger = document.activeElement) {
       returnFocusTarget = trigger;
       refresh();
@@ -154,23 +190,33 @@
       document.body.classList.add('modal-open');
       backdrop.classList.add('is-open');
       closeButton.focus();
+      /** ซิงก์ aria-expanded ของปุ่มเปิดทุกตำแหน่งให้ประกาศว่า drawer เปิดอยู่ */
       cartTriggers.forEach((cartTrigger) => cartTrigger.setAttribute('aria-expanded', 'true'));
     }
 
+    /**
+     * ปิดแผง คืนสถานะหน้าและโฟกัสให้ปุ่มที่เปิดแผงหลังจบ transition
+     * @returns {void}
+     * มีผลข้างเคียงปรับคลาส DOM, aria-expanded, timer และโฟกัส
+     */
     function close() {
       backdrop.classList.remove('is-open');
       document.body.classList.remove('modal-open');
+      /** แจ้งสถานะปิดให้ปุ่มเปิดตะกร้าทั้งหมดก่อนคืนโฟกัส */
       cartTriggers.forEach((trigger) => trigger.setAttribute('aria-expanded', 'false'));
+      /** ซ่อนพื้นหลังหลัง transition เฉพาะเมื่อแผงยังไม่ถูกเปิดซ้ำ */
       window.setTimeout(() => {
         if (!backdrop.classList.contains('is-open')) backdrop.hidden = true;
       }, 240);
       if (returnFocusTarget && typeof returnFocusTarget.focus === 'function') returnFocusTarget.focus();
     }
 
+    /** เตรียมปุ่มที่เปิดแผงและดักการคลิกไว้เปิด drawer แทนการนำทางของลิงก์ */
     cartTriggers.forEach((trigger) => {
       trigger.classList.add('cart-drawer-trigger');
       trigger.setAttribute('aria-haspopup', 'dialog');
       trigger.setAttribute('aria-expanded', 'false');
+      /** ป้องกันการนำทางหาก trigger เป็นลิงก์ แล้วเปิดแผงพร้อมเก็บจุดคืนโฟกัส */
       trigger.addEventListener('click', (event) => {
         if (trigger instanceof HTMLAnchorElement) event.preventDefault();
         open(trigger);
@@ -179,14 +225,17 @@
 
     closeButton.addEventListener('click', close);
     continueButton.addEventListener('click', close);
+    /** นำผู้ใช้ไปหน้า checkout เมื่อกดปุ่มดำเนินการและข้อมูลตะกร้าผ่านเงื่อนไข */
     proceedButton.addEventListener('click', () => {
       window.location.href = '/chinprod_product_checkout/checkout.html';
     });
 
+    /** ปิดแผงเมื่อคลิกเฉพาะพื้นที่ backdrop ไม่ใช่เนื้อหาภายใน dialog */
     backdrop.addEventListener('click', (event) => {
       if (event.target === backdrop) close();
     });
 
+    /** จัดการการเพิ่ม/ลดจำนวนและลบสินค้าจากปุ่มภายในรายการ โดยตรวจดัชนีก่อนแก้ข้อมูล */
     drawerItems.addEventListener('click', (event) => {
       const removeButton = event.target.closest('[data-cart-remove]');
       const changeButton = event.target.closest('[data-cart-change]');
@@ -215,6 +264,7 @@
       }
     });
 
+    /** รองรับ Escape เพื่อปิดแผงและดัก Tab เพื่อกักโฟกัสไว้ภายใน dialog */
     document.addEventListener('keydown', (event) => {
       if (backdrop.hidden || !backdrop.classList.contains('is-open')) return;
       if (event.key === 'Escape') {
@@ -237,6 +287,7 @@
     });
 
     window.addEventListener('chinprod:cart-updated', refresh);
+    /** รีเฟรชแผงเมื่อ localStorage เปลี่ยนจากแท็บอื่น โดยสนใจเฉพาะข้อมูลตะกร้า */
     window.addEventListener('storage', (event) => {
       if (event.key === 'cartItems') refresh();
     });

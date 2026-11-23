@@ -3,22 +3,35 @@ const test = require('node:test');
 const session = require('express-session');
 const { createApp } = require('../src/app');
 
+/**
+ * สร้าง pool จำลองสำหรับทดสอบ API สมัครสมาชิกและ session โดยเก็บสมาชิกในหน่วยความจำ
+ * ไม่รับพารามิเตอร์; คืน object ที่มี query/execute และข้อมูลสมาชิกภายในสำหรับจำลอง SQL
+ */
 function createFakePool() {
   const members = [];
   let nextId = 1;
 
   return {
+    /** จำลอง ping query ของ health route ด้วยผลสำเร็จ */
     async query() {
       return [[{ 1: 1 }], []];
     },
+    /**
+     * จำลองคำสั่ง SQL ที่ auth middleware/service ใช้กับสมาชิก
+     * รับ SQL และ prepared values; คืนผลลัพธ์รูปแบบ mysql2 พร้อมจำลองการอ่าน/เพิ่มข้อมูล
+     * การ INSERT เพิ่มสมาชิกลงอาร์เรย์ in-memory และเพิ่มเลข id ต่อเนื่อง
+     */
     async execute(sql, values) {
       if (sql.includes('FROM Admin_Account')) {
         return [[{ Admin_Account_ID: values[0] }], []];
       }
       if (sql.includes('WHERE Email = ? OR Username = ?')) {
-        return [members.filter((member) => (
+        return [members.filter(
+          /** เลือกสมาชิกที่อีเมลหรือ username ตรงกับ prepared values */
+          (member) => (
           member.Email === values[0] || member.Username === values[1]
-        )), []];
+          )
+        ), []];
       }
       if (sql.includes('INSERT INTO Member_Account')) {
         const member = {
@@ -36,21 +49,32 @@ function createFakePool() {
         return [{ insertId: member.Member_Account_ID }, []];
       }
       if (sql.includes('AND Status = 1') && sql.includes('Password')) {
-        return [members.filter((member) => (
+        return [members.filter(
+          /** เลือกเฉพาะสมาชิกที่มีอีเมลตรงและบัญชียัง active */
+          (member) => (
           member.Email === values[0] && member.Status === 1
-        )), []];
+          )
+        ), []];
       }
       if (sql.includes('AND Status = 1')) {
-        return [members.filter((member) => (
+        return [members.filter(
+          /** เลือกสมาชิกตาม id ที่ session อ้างถึงและต้องยัง active */
+          (member) => (
           member.Member_Account_ID === values[0] && member.Status === 1
-        )), []];
+          )
+        ), []];
       }
       throw new Error(`Unexpected SQL in test: ${sql}`);
     }
   };
 }
 
-test('register, login, session lookup, and logout use the shared API contract', async (t) => {
+test('register, login, session lookup, and logout use the shared API contract',
+  /**
+   * ทดสอบวงจรสมัครสมาชิก เข้าสู่ระบบ อ่านสมาชิกจาก session และออกจากระบบผ่าน HTTP จริง
+   * รับ test context สำหรับ cleanup; สร้าง server และตรวจ status, response body กับ cookie
+   */
+  async (t) => {
   const app = createApp({
     pool: createFakePool(),
     sessionStore: new session.MemoryStore(),
@@ -65,13 +89,25 @@ test('register, login, session lookup, and logout use the shared API contract', 
     }
   });
   const server = app.listen(0, '127.0.0.1');
-  await new Promise((resolve, reject) => {
+  await new Promise(
+    /** รอ event listening หรือ error เพื่อให้ test เริ่มส่ง request ได้หลัง server พร้อม */
+    (resolve, reject) => {
     server.once('listening', resolve);
     server.once('error', reject);
-  });
-  t.after(() => new Promise((resolve, reject) => {
-    server.close((error) => error ? reject(error) : resolve());
-  }));
+    }
+  );
+  t.after(
+    /** ผูกการปิด server เข้ากับ lifecycle ของ node:test */
+    () => new Promise(
+      /** แปลง callback สำหรับปิด server เป็น Promise */
+      (resolve, reject) => {
+        server.close(
+          /** resolve เมื่อปิด server สำเร็จ และ reject เมื่อ Node แจ้งข้อผิดพลาด */
+          (error) => error ? reject(error) : resolve()
+        );
+      }
+    )
+  );
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
   const registration = {
     username: 'test.member',
