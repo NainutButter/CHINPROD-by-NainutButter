@@ -1,57 +1,69 @@
 {
   "info": {
     "name": "CHINPROD API - Full Method Tests",
-    "description": "Postman Web + Desktop Agent tests for the local CHINPROD API. Covers public catalog, member authentication, and order endpoints, plus expected unsupported PUT/DELETE behavior. Successful order creation is intentionally skipped because the API has no order-delete route. Admin CRUD tests are excluded because those API routes are not implemented.",
+    "description": "ชุดทดสอบ API ของ CHINPROD สำหรับใช้งานผ่าน Postman Web หรือ Postman Desktop Agent ใช้ตรวจสอบสถานะเซิร์ฟเวอร์และการเชื่อมต่อ MySQL, การอ่านข้อมูลหมวดหมู่และสินค้า, การสมัครสมาชิกและเข้าสู่ระบบ, การอ่านข้อมูล session และข้อมูลคำสั่งซื้อ รวมถึงตรวจสอบว่าคำขอ PUT/DELETE ที่ระบบยังไม่รองรับตอบกลับตามที่คาดไว้\n\nก่อนเริ่มใช้งาน ให้เปิดเซิร์ฟเวอร์ CHINPROD และตรวจสอบ baseUrl ในตัวแปร collection ให้ตรงกับที่เซิร์ฟเวอร์กำลังทำงาน ชุดทดสอบจะสร้างชื่อผู้ใช้และอีเมลชั่วคราวแบบไม่ซ้ำกันทุกครั้งที่รัน\n\nชุดทดสอบนี้จงใจไม่สร้างคำสั่งซื้อที่สำเร็จ เนื่องจาก API ไม่มี endpoint สำหรับลบคำสั่งซื้อเพื่อเก็บกวาดข้อมูลหลังทดสอบ และไม่รวมชุด Admin CRUD เนื่องจาก API ดังกล่าวยังไม่มีการพัฒนา",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://127.0.0.1:3030"
+      "value": "http://127.0.0.1:3030",
+      "description": "ที่อยู่หลักของเซิร์ฟเวอร์ API ที่ต้องการทดสอบ ค่าเริ่มต้นชี้ไปยังเซิร์ฟเวอร์ในเครื่องที่พอร์ต 3030 หากใช้โฮสต์หรือพอร์ตอื่น ให้แก้ค่านี้ก่อนรัน collection"
     },
     {
       "key": "testRunId",
-      "value": ""
+      "value": "",
+      "description": "รหัสสุ่มประจำการรันทดสอบ ใช้ต่อท้ายชื่อผู้ใช้และอีเมล เพื่อให้บัญชีทดสอบแต่ละครั้งไม่ชนกับข้อมูลเดิม ระบบจะกำหนดค่าให้อัตโนมัติในคำขอตรวจสอบ Health"
     },
     {
       "key": "testMemberUsername",
-      "value": ""
+      "value": "",
+      "description": "ชื่อผู้ใช้ของสมาชิกทดสอบ ระบบสร้างจากคำนำหน้า pmtest_ ต่อด้วย testRunId โดยอัตโนมัติก่อนส่งคำขอสมัครสมาชิก"
     },
     {
       "key": "testMemberEmail",
-      "value": ""
+      "value": "",
+      "description": "อีเมลของสมาชิกทดสอบ ระบบสร้างจาก testRunId และโดเมน example.invalid ซึ่งสงวนไว้สำหรับข้อมูลตัวอย่าง ไม่ใช่อีเมลสำหรับรับข้อความจริง"
     },
     {
       "key": "testMemberPassword",
-      "value": "MemberPass123"
+      "value": "MemberPass123",
+      "description": "รหัสผ่านตัวอย่างสำหรับบัญชีสมาชิกที่ collection สมัครขึ้นมา ใช้ซ้ำในคำขอเข้าสู่ระบบเท่านั้น ควรเปลี่ยนเป็นค่าทดสอบที่เหมาะสมหากข้อกำหนดของระบบไม่ยอมรับรหัสผ่านนี้"
     },
     {
       "key": "testAdminUsername",
-      "value": ""
+      "value": "",
+      "description": "ตัวแปรชื่อผู้ใช้ Admin สำหรับความเข้ากันได้กับชุดข้อมูลเดิม ปัจจุบัน collection นี้ไม่มีคำขอ Admin CRUD และไม่ได้สร้างหรือใช้บัญชี Admin"
     },
     {
       "key": "testAdminEmail",
-      "value": ""
+      "value": "",
+      "description": "ตัวแปรอีเมล Admin สำหรับความเข้ากันได้กับชุดข้อมูลเดิม ปัจจุบัน collection นี้ไม่มีคำขอ Admin CRUD และไม่ได้สร้างหรือใช้บัญชี Admin"
     },
     {
       "key": "testProductId",
-      "value": ""
+      "value": "",
+      "description": "ตัวแปรสำรองสำหรับเก็บรหัสสินค้าในกรณีเพิ่มขั้นตอนทดสอบที่ต้องใช้สินค้าแบบไดนามิก ปัจจุบันคำขอสินค้าใช้รหัส 31 โดยตรง จึงยังไม่มีสคริปต์กำหนดค่านี้"
     },
     {
       "key": "testMemberId",
-      "value": ""
+      "value": "",
+      "description": "รหัสสมาชิกทดสอบที่สคริปต์บันทึกจากผลการสมัครสมาชิก ใช้เป็นข้อมูลอ้างอิงสำหรับขั้นตอนอื่นใน collection ปัจจุบันไม่มีคำขอที่นำค่านี้ไปประกอบ URL"
     },
     {
       "key": "testAdminId",
-      "value": ""
+      "value": "",
+      "description": "ตัวแปรสำรองสำหรับรหัส Admin ปัจจุบัน collection ไม่มีคำขอ Admin CRUD จึงไม่มีสคริปต์สร้างหรือใช้งานค่านี้"
     }
   ],
   "item": [
     {
       "name": "01 - Health and public catalog",
+      "description": "กลุ่มตรวจสอบ endpoint ที่เปิดให้เรียกได้โดยไม่ต้องเข้าสู่ระบบ เริ่มจากสร้างข้อมูลเฉพาะรอบทดสอบและตรวจสอบสถานะเซิร์ฟเวอร์กับ MySQL จากนั้นทดสอบการอ่านหมวดหมู่ รายการสินค้า รายละเอียดสินค้า และการตรวจสอบช่วงราคาที่ไม่ถูกต้อง",
       "item": [
         {
           "name": "Initialize test data and check health",
+          "description": "สร้างรหัสรอบทดสอบแบบสุ่ม แล้วใช้สร้างชื่อผู้ใช้และอีเมลสมาชิกที่ไม่ซ้ำกัน จากนั้นเรียก GET /api/health สคริปต์ตรวจว่าตอบ HTTP 200, สถานะ API เป็น ok และฐานข้อมูลมีสถานะ connected หากการเชื่อมต่อฐานข้อมูลมีปัญหา การทดสอบนี้จะไม่ผ่าน",
           "event": [
             {
               "listen": "prerequest",
@@ -89,6 +101,7 @@
         },
         {
           "name": "GET categories",
+          "description": "เรียก GET /api/categories เพื่ออ่านรายการหมวดหมู่สาธารณะ คาดหวัง HTTP 200 และข้อมูล data.categories ต้องเป็น array ที่มีสมาชิกอย่างน้อยหนึ่งรายการ",
           "event": [
             {
               "listen": "test",
@@ -110,6 +123,7 @@
         },
         {
           "name": "GET product list",
+          "description": "เรียก GET /api/products?limit=2 เพื่ออ่านสินค้าแบบแบ่งหน้า คาดหวัง HTTP 200, data.products เป็น array ที่ไม่ว่าง และ data.pagination.total มากกว่า 0",
           "event": [
             {
               "listen": "test",
@@ -133,6 +147,7 @@
         },
         {
           "name": "GET existing product 31",
+          "description": "เรียก GET /api/products/31 เพื่ออ่านสินค้ารหัส 31 ซึ่งต้องมีอยู่ในข้อมูลทดสอบของฐานข้อมูล คาดหวัง HTTP 200 และรหัสสินค้าที่ได้รับกลับมาต้องเป็น 31 หากฐานข้อมูลไม่มีสินค้านี้ การทดสอบจะไม่ผ่าน",
           "event": [
             {
               "listen": "test",
@@ -154,6 +169,7 @@
         },
         {
           "name": "GET invalid price range",
+          "description": "ส่ง GET /api/products?minPrice=9000&maxPrice=100 โดยกำหนดราคาต่ำสุดสูงกว่าราคาสูงสุด เพื่อตรวจสอบการตรวจสอบข้อมูลขาเข้า คาดหวัง HTTP 400 และรหัสข้อผิดพลาด VALIDATION_ERROR โดยคำขอนี้ไม่ควรแก้ไขข้อมูล",
           "event": [
             {
               "listen": "test",
@@ -177,9 +193,11 @@
     },
     {
       "name": "02 - Member registration and orders (safe)",
+      "description": "กลุ่มทดสอบเส้นทางสมาชิกและคำสั่งซื้อโดยระมัดระวังผลกระทบต่อฐานข้อมูล ทดสอบ payload สมัครสมาชิกและคำสั่งซื้อที่ไม่ถูกต้องก่อน จากนั้นสมัครสมาชิกทดสอบชั่วคราว เข้าสู่ระบบ ตรวจ session อ่านที่อยู่และประวัติคำสั่งซื้อ แล้วตรวจว่า endpoint PUT/DELETE ที่ยังไม่รองรับตอบ 404 ปิดท้ายด้วยการออกจากระบบ\n\nการสมัครสมาชิกที่สำเร็จจะเพิ่มบัญชีทดสอบหนึ่งรายการในฐานข้อมูล และไม่มี endpoint ในชุดนี้สำหรับลบบัญชีดังกล่าว ห้ามรันกับฐานข้อมูลจริงหากไม่ต้องการเก็บข้อมูลทดสอบ",
       "item": [
         {
           "name": "POST invalid registration (no database write)",
+          "description": "ส่ง POST /api/auth/register ด้วย JSON ว่าง เพื่อยืนยันว่าระบบปฏิเสธข้อมูลสมัครสมาชิกที่ไม่ครบ คาดหวัง HTTP 400 และ VALIDATION_ERROR ใช้ตรวจ validation โดยไม่ตั้งใจสร้างบัญชีในฐานข้อมูล",
           "request": {
             "method": "POST",
             "header": [
@@ -216,6 +234,7 @@
         },
         {
           "name": "POST register temporary member",
+          "description": "ส่ง POST /api/auth/register พร้อมชื่อผู้ใช้และอีเมลที่สร้างเฉพาะรอบทดสอบ รวมถึงข้อมูลสมาชิกตัวอย่าง คาดหวัง HTTP 201 ตรวจว่าอีเมลที่ตอบกลับตรงกับอีเมลทดสอบ และ response ต้องไม่เปิดเผยฟิลด์ password จากนั้นบันทึกรหัสสมาชิกไว้ในตัวแปร testMemberId\n\nคำขอนี้สร้างข้อมูลสมาชิกจริงในฐานข้อมูลและไม่มีขั้นตอนลบอัตโนมัติ จึงควรใช้ฐานข้อมูลสำหรับทดสอบเท่านั้น",
           "request": {
             "method": "POST",
             "header": [
@@ -255,6 +274,7 @@
         },
         {
           "name": "POST member login",
+          "description": "ส่ง POST /api/auth/login ด้วยอีเมลและรหัสผ่านของสมาชิกที่เพิ่งสมัคร คาดหวัง HTTP 200 และ response header Set-Cookie ต้องมี chinprod.sid พร้อม flag HttpOnly เพื่อยืนยันว่าเซิร์ฟเวอร์สร้าง session cookie ให้",
           "request": {
             "method": "POST",
             "header": [
@@ -291,6 +311,7 @@
         },
         {
           "name": "GET member session",
+          "description": "เรียก GET /api/auth/me หลังเข้าสู่ระบบ โดย Postman ต้องส่ง session cookie จากคำขอก่อนหน้าไปด้วย คาดหวัง HTTP 200 และอีเมลสมาชิกใน data.member ต้องตรงกับบัญชีทดสอบ หากไม่ได้รับการยืนยันตัวตนหรือ session ไม่ถูกส่งต่อ การทดสอบจะไม่ผ่าน",
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/auth/me"
@@ -312,6 +333,7 @@
         },
         {
           "name": "GET member shipping address",
+          "description": "เรียก GET /api/orders/address ใน session ของสมาชิกใหม่ คาดหวัง HTTP 200 และ data.address เป็น null เนื่องจากสมาชิกยังไม่เคยทำ checkout หรือบันทึกที่อยู่",
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/orders/address"
@@ -333,6 +355,7 @@
         },
         {
           "name": "GET member order history",
+          "description": "เรียก GET /api/orders ใน session ของสมาชิกที่เพิ่งสร้าง คาดหวัง HTTP 200 และ data.orders เป็น array ว่าง เพื่อยืนยันว่าบัญชีทดสอบใหม่ยังไม่มีประวัติคำสั่งซื้อ",
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/orders"
@@ -354,6 +377,7 @@
         },
         {
           "name": "POST invalid order (does not create order)",
+          "description": "ส่ง POST /api/orders ด้วย JSON ว่างใน session สมาชิก เพื่อทดสอบการปฏิเสธคำสั่งซื้อที่ข้อมูลไม่ครบ คาดหวัง HTTP 400 และ VALIDATION_ERROR โดยไม่สร้างคำสั่งซื้อสำเร็จหรือเพิ่มรายการคำสั่งซื้อในฐานข้อมูล",
           "request": {
             "method": "POST",
             "header": [
@@ -390,6 +414,7 @@
         },
         {
           "name": "PUT orders is not implemented",
+          "description": "ส่ง PUT /api/orders เพื่อตรวจสอบพฤติกรรมของ method ที่ API ยังไม่ได้เปิดใช้งาน คาดหวัง HTTP 404 ตามสัญญาปัจจุบันของเซิร์ฟเวอร์ คำขอนี้เป็นเพียงการตรวจสอบและไม่ได้แก้ไขคำสั่งซื้อ",
           "request": {
             "method": "PUT",
             "url": "{{baseUrl}}/api/orders"
@@ -410,6 +435,7 @@
         },
         {
           "name": "DELETE orders is not implemented",
+          "description": "ส่ง DELETE /api/orders เพื่อตรวจสอบพฤติกรรมของ method ที่ API ยังไม่ได้เปิดใช้งาน คาดหวัง HTTP 404 ตามสัญญาปัจจุบันของเซิร์ฟเวอร์ คำขอนี้ไม่สามารถใช้ลบคำสั่งซื้อหรือข้อมูลสมาชิกได้",
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/orders"
@@ -430,6 +456,7 @@
         },
         {
           "name": "POST member logout",
+          "description": "ส่ง POST /api/auth/logout เพื่อออกจากระบบและปิด session ของสมาชิก คาดหวัง HTTP 204 ซึ่งหมายถึงดำเนินการสำเร็จโดยไม่มี response body ควรรันหลังคำขออื่นที่ต้องใช้ session",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/auth/logout"
