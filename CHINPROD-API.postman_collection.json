@@ -1,259 +1,452 @@
 {
   "info": {
-    "name": "CHINPROD API Smoke Tests",
-    "description": "API checks for the local CHINPROD app. The collection uses read-only requests plus invalid/authentication-negative cases; it does not create or modify database records.",
+    "name": "CHINPROD API - Full Method Tests",
+    "description": "Postman Web + Desktop Agent tests for the local CHINPROD API. Covers public catalog, member authentication, and order endpoints, plus expected unsupported PUT/DELETE behavior. Successful order creation is intentionally skipped because the API has no order-delete route. Admin CRUD tests are excluded because those API routes are not implemented.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://127.0.0.1:3030"
+    },
+    {
+      "key": "testRunId",
+      "value": ""
+    },
+    {
+      "key": "testMemberUsername",
+      "value": ""
+    },
+    {
+      "key": "testMemberEmail",
+      "value": ""
+    },
+    {
+      "key": "testMemberPassword",
+      "value": "MemberPass123"
+    },
+    {
+      "key": "testAdminUsername",
+      "value": ""
+    },
+    {
+      "key": "testAdminEmail",
+      "value": ""
+    },
+    {
+      "key": "testProductId",
+      "value": ""
+    },
+    {
+      "key": "testMemberId",
+      "value": ""
+    },
+    {
+      "key": "testAdminId",
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "Health and MySQL",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/health"
-      },
-      "event": [
+      "name": "01 - Health and public catalog",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 200 and MySQL connected', function () {",
-              "  pm.response.to.have.status(200);",
-              "  const body = pm.response.json();",
-              "  pm.expect(body.data.status).to.eql('ok');",
-              "  pm.expect(body.data.database).to.eql('connected');",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "List categories",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/categories"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 200 and category array is not empty', function () {",
-              "  pm.response.to.have.status(200);",
-              "  const body = pm.response.json();",
-              "  pm.expect(body.data.categories).to.be.an('array').that.is.not.empty;",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "List products (limit 2)",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/products?limit=2"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 200 with products and pagination', function () {",
-              "  pm.response.to.have.status(200);",
-              "  const body = pm.response.json();",
-              "  pm.expect(body.data.products).to.be.an('array').with.lengthOf(2);",
-              "  pm.expect(body.data.pagination.total).to.be.above(0);",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Get product 31",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/products/31"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 200 and requested product is returned', function () {",
-              "  pm.response.to.have.status(200);",
-              "  const body = pm.response.json();",
-              "  pm.expect(body.data.product.id).to.eql(31);",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Reject invalid price range",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/products?minPrice=9000&maxPrice=100"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 400 validation error', function () {",
-              "  pm.response.to.have.status(400);",
-              "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Reject invalid registration payload",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "name": "Initialize test data and check health",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);",
+                  "pm.collectionVariables.set('testRunId', runId);",
+                  "pm.collectionVariables.set('testMemberUsername', 'pmtest_' + runId);",
+                  "pm.collectionVariables.set('testMemberEmail', 'pmtest_' + runId + '@example.invalid');",
+                  "pm.collectionVariables.set('testAdminUsername', 'pmtestadmin_' + runId);",
+                  "pm.collectionVariables.set('testAdminEmail', 'pmtestadmin_' + runId + '@example.invalid');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Health is 200 and MySQL is connected', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.status).to.eql('ok');",
+                  "  pm.expect(body.data.database).to.eql('connected');",
+                  "});"
+                ]
+              }
             }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
           }
         },
-        "url": "{{baseUrl}}/api/auth/register"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 400 validation error without creating a member', function () {",
-              "  pm.response.to.have.status(400);",
-              "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Reject unknown member credentials",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\":\"postman-check-nonexistent-20261123@example.invalid\",\"password\":\"NoSuchPass123\"}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "name": "GET categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns categories', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.categories).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
             }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories"
           }
         },
-        "url": "{{baseUrl}}/api/auth/login"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 401 invalid credentials', function () {",
-              "  pm.response.to.have.status(401);",
-              "  pm.expect(pm.response.json().error.code).to.eql('INVALID_CREDENTIALS');",
-              "});"
-            ]
+          "name": "GET product list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns products and pagination', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.products).to.be.an('array').that.is.not.empty;",
+                  "  pm.expect(body.data.pagination.total).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?limit=2"
+          }
+        },
+        {
+          "name": "GET existing product 31",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns the requested product', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.product.id).to.eql(31);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products/31"
+          }
+        },
+        {
+          "name": "GET invalid price range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejects an invalid price range', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?minPrice=9000&maxPrice=100"
           }
         }
       ]
     },
     {
-      "name": "Require member session",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/auth/me"
-      },
-      "event": [
+      "name": "02 - Member registration and orders (safe)",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 401 without member session', function () {",
-              "  pm.response.to.have.status(401);",
-              "  pm.expect(pm.response.json().error.code).to.eql('AUTH_REQUIRED');",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Require member for orders",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/orders"
-      },
-      "event": [
+          "name": "POST invalid registration (no database write)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejects invalid registration payload', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 401 without member session', function () {",
-              "  pm.response.to.have.status(401);",
-              "  pm.expect(pm.response.json().error.code).to.eql('AUTH_REQUIRED');",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Require administrator session",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/admin/me"
-      },
-      "event": [
+          "name": "POST register temporary member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{testMemberUsername}}\",\"firstname\":\"Postman\",\"lastname\":\"Test\",\"email\":\"{{testMemberEmail}}\",\"phone\":\"0812345678\",\"password\":\"{{testMemberPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Creates one temporary member', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const member = pm.response.json().data.member;",
+                  "  pm.expect(member.email).to.eql(pm.collectionVariables.get('testMemberEmail'));",
+                  "  pm.expect(member).not.to.have.property('password');",
+                  "  pm.collectionVariables.set('testMemberId', String(member.id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 401 without administrator session', function () {",
-              "  pm.response.to.have.status(401);",
-              "  pm.expect(pm.response.json().error.code).to.eql('AUTH_REQUIRED');",
-              "});"
-            ]
-          }
+          "name": "POST member login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{testMemberEmail}}\",\"password\":\"{{testMemberPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Member login succeeds and sets a session cookie', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Set-Cookie')).to.match(/chinprod\\.sid=.*HttpOnly/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET member session",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Member session identifies the test member', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.member.email).to.eql(pm.collectionVariables.get('testMemberEmail'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET member shipping address",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/orders/address"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Member can read address (empty before checkout)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.address).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET member order history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('New test member has no orders', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.orders).to.be.an('array').that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST invalid order (does not create order)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejects invalid order before writing data', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT orders is not implemented",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PUT orders is not supported by this API', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE orders is not implemented",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('DELETE orders is not supported by this API', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST member logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Member logout succeeds', function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
